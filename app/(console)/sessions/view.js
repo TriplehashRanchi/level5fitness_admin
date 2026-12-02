@@ -5,7 +5,7 @@ import { api, messageOf } from "@/lib/api";
 import { useApi } from "@/lib/use-api";
 import { useAuth } from "@/lib/auth";
 import { ListTable } from "@/components/table";
-import { Alert, Badge, Button, Field, Input, Modal, PageHeader, PageSpinner, Select, Textarea } from "@/components/ui";
+import { Alert, Badge, Button, Field, Input, Modal, PageHeader, PageSpinner, Select, Textarea, SEG_WRAP, segClass } from "@/components/ui";
 
 const when = (iso) => new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 const VIEWS = [{ id: "calls", label: "Call times" }, { id: "live", label: "Live sessions" }];
@@ -179,8 +179,8 @@ export default function SessionsPage() {
   return (
     <>
       <PageHeader title="Calls and sessions" subtitle="One-to-one calls with your clients, and live group sessions." />
-      <div className="mb-5 flex flex-wrap gap-2" role="tablist" aria-label="Views">
-        {VIEWS.map((v) => <button key={v.id} type="button" role="tab" aria-selected={view === v.id} onClick={() => setView(v.id)} className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors ${view === v.id ? "border-brand bg-brand/15 text-brand" : "border-line text-zinc-300 hover:bg-white/5"}`}>{v.label}</button>)}
+      <div className={`mb-5 ${SEG_WRAP}`} role="tablist" aria-label="Views">
+        {VIEWS.map((v) => <button key={v.id} type="button" role="tab" aria-selected={view === v.id} onClick={() => setView(v.id)} className={segClass(view === v.id)}>{v.label}</button>)}
       </div>
       {view === "calls" ? <Calls /> : <Live />}
     </>

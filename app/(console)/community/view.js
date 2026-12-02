@@ -5,12 +5,14 @@ import { api, messageOf } from "@/lib/api";
 import { useApi } from "@/lib/use-api";
 import AdminOnly from "@/components/admin-only";
 import { ListTable } from "@/components/table";
-import { Alert, Badge, Button, Field, Input, Modal, PageHeader, PageSpinner, Select, Switch, Textarea } from "@/components/ui";
+import { Alert, Badge, Button, Field, Input, Modal, PageHeader, PageSpinner, Select, Switch, Textarea, SEG_WRAP, segClass } from "@/components/ui";
 
 const REGION = { kerala: "Kerala", gulf: "Gulf", tamil_nadu: "Tamil Nadu", karnataka: "Karnataka", andhra_telangana: "Andhra Pradesh and Telangana", general: "Everyone" };
-const day = (d) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }).format(new Date(`${d}T00:00:00`));
 const todayKey = () => new Date().toISOString().slice(0, 10);
-const VIEWS = [{ id: "groups", label: "Groups" }, { id: "missions", label: "Fitathon missions" }];
+const VIEWS = [{ id: "groups", label: "Groups" }, { id: "missions", label: "Missions" }];
+const dayShort = (d) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" }).format(new Date(`${d}T00:00:00`));
+// A different colour for each region, so the list is easy to scan.
+const TINT = { kerala: "bg-brand/12 text-brand", gulf: "bg-sky/12 text-sky", tamil_nadu: "bg-violet-400/12 text-violet-400", karnataka: "bg-warn/12 text-warn", andhra_telangana: "bg-accent/12 text-accent", general: "bg-white/8 text-zinc-300" };
 
 /** The people in a group, under the names they chose. A name that is not fit to show can be removed. */
 function People({ cohort, onChanged }) {
@@ -45,7 +47,7 @@ function People({ cohort, onChanged }) {
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-xs text-muted">Members see only the name they chose. Their real name is shown here so you can tell who to remove.</p>
+      <p className="mt-2 text-xs text-muted">Members see only their chosen name. You see the real one.</p>
     </div>
   );
 }
@@ -70,22 +72,26 @@ function Groups() {
     }
   };
   const columns = [
-    { key: "name", header: "Group", sort: (c) => c.name, cell: (c) => <div><p className="font-medium text-white">{c.name}</p>{c.description ? <p className="max-w-xs truncate text-xs text-muted">{c.description}</p> : null}</div> },
+    { key: "name", header: "Group", sort: (c) => c.name, cell: (c) => (
+      <div className="flex items-center gap-3">
+        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold ${TINT[c.region] ?? TINT.general}`} aria-hidden="true">{(c.name || "?").trim().charAt(0).toUpperCase()}</span>
+        <div className="min-w-0"><p className="font-medium text-white">{c.name}</p>{c.description ? <p className="max-w-xs truncate text-xs text-muted">{c.description}</p> : null}</div>
+      </div>
+    ) },
     { key: "region", header: "Region", nowrap: true, sort: (c) => REGION[c.region], cell: (c) => REGION[c.region] },
-    { key: "members", header: "People", nowrap: true, sort: (c) => c.members, cell: (c) => c.members },
+    { key: "members", header: "People", nowrap: true, sort: (c) => c.members, cell: (c) => <span className="font-semibold tabular-nums text-white">{c.members}</span> },
     { key: "active", header: "Status", nowrap: true, cell: (c) => (c.active ? <Badge tone="good">Open</Badge> : <Badge tone="neutral">Closed</Badge>) },
   ];
   return (
     <>
-      <p className="mb-4 max-w-3xl text-sm leading-6 text-muted">Members choose to join one group near them, and are shown to it only by a name they pick, with a count of what they did. No weight, health details or photos are ever shown.</p>
       {error ? <div className="mb-4"><Alert>{messageOf(error)}</Alert></div> : null}
       {!data && !error ? <PageSpinner /> : null}
       {data ? (
         <ListTable
           label="Groups" minWidth={620} rows={data.cohorts} rowKey={(c) => c.id} columns={columns} defaultSort="name" noun="group"
           onOpen={(c) => { setProblem(null); setEditing({ ...c, description: c.description ?? "" }); }}
-          action={<Button onClick={() => { setProblem(null); setEditing({ name: "", region: "kerala", description: "", active: true }); }}>+ New group</Button>}
-          empty={{ title: "No groups yet", text: "Make one group for each region you serve, for example Kerala or the Gulf." }}
+          action={<Button size="sm" onClick={() => { setProblem(null); setEditing({ name: "", region: "kerala", description: "", active: true }); }}><span aria-hidden="true" className="text-base leading-none">+</span> New group</Button>}
+          empty={{ title: "No groups yet", text: "Add one for each region." }}
         />
       ) : null}
       <Modal open={!!editing} onClose={() => setEditing(null)} wide title={editing?.id ? "Edit group" : "New group"} footer={<><Button variant="secondary" onClick={() => setEditing(null)} disabled={busy}>Close</Button><Button loading={busy} onClick={save}>Save</Button></>}>
@@ -132,22 +138,21 @@ function Missions() {
   };
   const columns = [
     { key: "title", header: "Mission", sort: (m) => m.title, cell: (m) => <div><p className="font-medium text-white">{m.title}</p><p className="text-xs text-muted">{m.metricLabel}: {m.goal.toLocaleString("en-IN")} {m.unit}</p></div> },
-    { key: "group", header: "For", nowrap: true, sort: (m) => m.cohortName ?? "", cell: (m) => m.cohortName ?? "Every group" },
-    { key: "dates", header: "Dates", nowrap: true, sort: (m) => m.endsOn, cell: (m) => `${day(m.startsOn)} to ${day(m.endsOn)}` },
-    { key: "joined", header: "Joined", nowrap: true, sort: (m) => m.joined, cell: (m) => m.joined },
+    { key: "group", header: "For", nowrap: true, sort: (m) => m.cohortName ?? "", cell: (m) => m.cohortName ?? "All groups" },
+    { key: "dates", header: "Dates", nowrap: true, sort: (m) => m.endsOn, cell: (m) => <span className="text-zinc-300">{dayShort(m.startsOn)} – {dayShort(m.endsOn)}</span> },
+    { key: "joined", header: "Joined", nowrap: true, sort: (m) => m.joined, cell: (m) => <span className="font-semibold tabular-nums text-white">{m.joined}</span> },
     { key: "state", header: "Status", nowrap: true, cell: (m) => (!m.active ? <Badge tone="neutral">Off</Badge> : m.ended ? <Badge tone="neutral">Finished</Badge> : m.upcoming ? <Badge tone="warn">Starts soon</Badge> : <Badge tone="good">Running</Badge>) },
   ];
   return (
     <>
-      <p className="mb-4 max-w-3xl text-sm leading-6 text-muted">A mission counts what people do (steps, days trained, days of water, meals logged, check-ins), never weight. Members join one on their own, and anyone whose plan is paused for health is simply not ranked.</p>
       {error ? <div className="mb-4"><Alert>{messageOf(error)}</Alert></div> : null}
       {!data && !error ? <PageSpinner /> : null}
       {data ? (
         <ListTable
           label="Missions" minWidth={820} rows={data.missions} rowKey={(m) => m.id} columns={columns} defaultSort="dates" noun="mission"
           onOpen={(m) => { setProblem(null); setEditing({ ...m, goal: String(m.goal), description: m.description ?? "", cohortId: m.cohortId ?? "" }); }}
-          action={<Button onClick={() => { setProblem(null); setEditing(blank()); }}>+ New mission</Button>}
-          empty={{ title: "No missions yet", text: "Start a Fitathon mission, for example 50,000 steps in a week." }}
+          action={<Button size="sm" onClick={() => { setProblem(null); setEditing(blank()); }}><span aria-hidden="true" className="text-base leading-none">+</span> New mission</Button>}
+          empty={{ title: "No missions yet", text: "Start one to get members moving." }}
         />
       ) : null}
       <Modal open={!!editing} onClose={() => setEditing(null)} wide title={editing?.id ? "Edit mission" : "New mission"} footer={<><Button variant="secondary" onClick={() => setEditing(null)} disabled={busy}>Cancel</Button><Button loading={busy} onClick={save}>Save</Button></>}>
@@ -184,10 +189,14 @@ function Community() {
   const [view, setView] = useState("groups");
   return (
     <>
-      <PageHeader title="Community" subtitle="Regional groups and Fitathon missions. Everything here is opt-in for members." />
-      <div className="mb-5 flex flex-wrap gap-2" role="tablist" aria-label="Community views">
-        {VIEWS.map((v) => <button key={v.id} type="button" role="tab" aria-selected={view === v.id} onClick={() => setView(v.id)} className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors ${view === v.id ? "border-brand bg-brand/15 text-brand" : "border-line text-zinc-300 hover:bg-white/5"}`}>{v.label}</button>)}
-      </div>
+      <PageHeader
+        title="Community"
+        actions={
+          <div className={SEG_WRAP} role="tablist" aria-label="Community views">
+            {VIEWS.map((v) => <button key={v.id} type="button" role="tab" aria-selected={view === v.id} onClick={() => setView(v.id)} className={segClass(view === v.id)}>{v.label}</button>)}
+          </div>
+        }
+      />
       {view === "groups" ? <Groups /> : <Missions />}
     </>
   );

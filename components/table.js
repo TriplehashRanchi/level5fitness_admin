@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Avatar, Button, cx } from "@/components/ui";
+import { Avatar, Button, cx, SEG_WRAP, segClass } from "@/components/ui";
 
 // One table for every list in the console: the same frame, header, row height, hover, sorting,
 // search box, filter pills and page buttons, so each page works the same way.
@@ -162,7 +162,7 @@ export function MeterCell({ percent, text, note, tone = "bg-brand", label }) {
 export function SearchBox({ value, onChange, placeholder = "Search", label, className }) {
   return (
     <div className={cx("relative w-full sm:w-72", className)}>
-      <svg className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <svg className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M21 21l-4.3-4.3M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z" />
       </svg>
       <input
@@ -171,7 +171,7 @@ export function SearchBox({ value, onChange, placeholder = "Search", label, clas
         placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-10 w-full rounded-xl border border-line bg-card-2 pl-10 pr-9 text-sm text-white placeholder:text-zinc-500 focus:border-brand/60 [&::-webkit-search-cancel-button]:hidden"
+        className="h-10 w-full rounded-full border border-white/10 bg-gradient-to-b from-[#1c1c1c] to-[#141414] pl-11 pr-10 text-sm text-white placeholder:text-zinc-500 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] transition-colors hover:border-white/20 focus:border-brand/70 focus:shadow-[0_0_0_3px_rgba(61,220,104,0.15)] [&::-webkit-search-cancel-button]:hidden"
       />
       {value ? (
         <button type="button" onClick={() => onChange("")} aria-label="Clear search" className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-muted hover:bg-white/10 hover:text-white">
@@ -185,14 +185,14 @@ export function SearchBox({ value, onChange, placeholder = "Search", label, clas
 /** Filter pills. Each option: { id, label, count? }. */
 export function Pills({ options, value, onChange, label = "Filter" }) {
   return (
-    <div className="no-scrollbar flex max-w-full gap-1 overflow-x-auto rounded-xl bg-card-2 p-1" role="group" aria-label={label}>
+    <div className={cx("no-scrollbar overflow-x-auto", SEG_WRAP)} role="group" aria-label={label}>
       {options.map((o) => (
         <button
           key={o.id}
           type="button"
           aria-pressed={value === o.id}
           onClick={() => onChange(o.id)}
-          className={cx("shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors", value === o.id ? "bg-brand text-ink" : "text-muted hover:text-white")}
+          className={segClass(value === o.id)}
         >
           {o.label}
           {o.count != null ? <span className="ml-1.5 tabular-nums opacity-70">{o.count}</span> : null}

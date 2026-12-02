@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { api, messageOf } from "@/lib/api";
 import { SLOT_LABEL, SLOTS } from "@/lib/body";
 import { todayKey } from "@/lib/dates";
-import { Alert, Avatar, Button, cx, Drawer, Field, Input, Select, Textarea } from "@/components/ui";
+import { Alert, Avatar, Button, cx, Drawer, Field, Input, Select, Textarea, SEG_WRAP, segClass } from "@/components/ui";
 
 /** Tells the open client page that a plan was changed from here, so it shows the new item. */
 export const PLANS_CHANGED = "l5-plans-changed";
@@ -156,7 +156,7 @@ export default function GroupPlanDialog({ clients, initial = [], onClose }) {
               <label className="relative mb-2 block">
                 <span className="sr-only">Search clients</span>
                 <svg className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></svg>
-                <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search clients" className="w-full rounded-xl border border-line bg-card-2 py-2 pl-9 pr-3 text-sm text-white placeholder:text-muted focus:border-brand/60 focus:outline-none" />
+                <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search clients" className="w-full rounded-full border border-line bg-card-2 py-2 pl-9 pr-3 text-sm text-white placeholder:text-muted focus:border-brand/60 focus:outline-none" />
               </label>
             ) : null}
             <ul className="chat-scroll max-h-56 space-y-1 overflow-y-auto">
@@ -177,9 +177,9 @@ export default function GroupPlanDialog({ clients, initial = [], onClose }) {
           {/* 2 · what they get */}
           <section aria-label="What they get">
             <Step n={2}>What to add</Step>
-            <div className="mb-4 flex gap-1 rounded-xl bg-card-2 p-1" role="tablist" aria-label="What to add">
+            <div className={cx("mb-4 flex w-full", SEG_WRAP)} role="tablist" aria-label="What to add">
               {TABS.map((t) => (
-                <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => { setTab(t.id); setProblem(null); }} className={cx("flex-1 rounded-lg px-3 py-2 text-sm font-semibold transition-colors", tab === t.id ? "bg-brand text-ink" : "text-muted hover:text-white")}>
+                <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => { setTab(t.id); setProblem(null); }} className={cx(segClass(tab === t.id), "flex-1")}>
                   {t.label}
                 </button>
               ))}

@@ -7,7 +7,7 @@ import { useApi } from "@/lib/use-api";
 import { useChatInbox } from "@/lib/chat-inbox";
 import { adherencePercent, GOAL_LABEL } from "@/lib/body";
 import GroupPlanDialog from "@/components/group-plan";
-import { Avatar, cx, Skeleton } from "@/components/ui";
+import { Avatar, buttonClass, cx, Skeleton } from "@/components/ui";
 
 /** Where a client stands this week, as one coloured dot: on track (70%+), behind, or no plan yet. */
 function dotOf(c) {
@@ -49,7 +49,7 @@ export default function ClientsRail() {
           type="button"
           onClick={() => setAdding(true)}
           disabled={!data || clients.length === 0}
-          className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-3 py-2.5 text-sm font-bold text-ink transition-colors hover:bg-brand-dark disabled:opacity-50"
+          className={buttonClass("primary", "md", "mt-3 w-full")}
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
           Add diet or workout

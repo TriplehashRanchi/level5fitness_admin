@@ -38,6 +38,13 @@ body {
   outline-offset: 2px;
 }
 
+/* Fields already show focus with their own border and glow, so they do not also get the outline (that made two boxes). */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+}
+
 /* Anything you can click shows the hand cursor; anything switched off shows that it is. */
 @layer base {
   button:not(:disabled),

@@ -8,7 +8,7 @@ import { ChatInboxProvider, useChatInbox } from "@/lib/chat-inbox";
 import BrowserAlerts from "@/components/browser-alerts";
 import ClientsRail from "@/components/clients-rail";
 import GlobalSearch from "@/components/global-search";
-import { Alert, Avatar, Badge, Button, cx, PageSpinner } from "@/components/ui";
+import { Alert, Avatar, Badge, Button, buttonClass, cx, PageSpinner } from "@/components/ui";
 
 // The menu, in the groups it is shown in.
 const NAV = [
@@ -193,11 +193,11 @@ function Shell({ staff, children }) {
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     className={cx(
-                      "relative flex h-11 items-center gap-3 rounded-xl border px-3.5 text-sm font-medium transition-colors",
-                      active ? "border-brand/40 bg-brand/15 text-white" : "border-transparent text-zinc-300 hover:bg-white/5 hover:text-white"
+                      "group relative flex h-9 items-center gap-3 rounded-lg px-3.5 text-sm font-medium transition-all duration-200 hover:translate-x-0.5",
+                      active ? "bg-gradient-to-r from-brand/40 via-brand/15 to-black text-white" : "text-zinc-300 hover:bg-gradient-to-r hover:from-white/15 hover:via-white/[0.05] hover:to-black hover:text-white"
                     )}
                   >
-                    <span className={cx("flex shrink-0", active ? "text-brand" : "")}><Icon d={item.icon} /></span>
+                    <span className={cx("flex shrink-0 transition-colors duration-200", active ? "text-brand" : "group-hover:text-brand")}><Icon d={item.icon} /></span>
                     <span className="flex-1 truncate">{item.label}</span>
                     {count ? (
                       <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1.5 text-[11px] font-bold tabular-nums text-ink" aria-label={`${count} unread`}>
@@ -229,10 +229,10 @@ function Shell({ staff, children }) {
         <div className="shrink-0 space-y-3 border-t border-line px-4 py-4">
           {/* For the admin: the next thing that grows the gym's team. Left out on a short window, where the menu needs the room. */}
           {staff.role === "admin" ? (
-            <div className="rounded-2xl border border-brand/30 bg-gradient-to-br from-[#0f3d1f] via-[#0a2614] to-black p-4 [@media(max-height:820px)]:hidden">
+            <div className="rounded-2xl border border-white/10 bg-card-2 p-4 [@media(max-height:820px)]:hidden">
               <p className="text-sm font-semibold text-white">Grow your team</p>
               <p className="mt-1 text-xs leading-5 text-zinc-300">Invite a dietitian and give them members to look after.</p>
-              <Link href="/dietitians" className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-xs font-bold text-ink hover:bg-brand-dark">Invite dietitian →</Link>
+              <Link href="/dietitians" className={buttonClass("primary", "sm", "mt-3")}>Invite dietitian →</Link>
             </div>
           ) : null}
           {/* Said only when something is wrong: while the live connection is down. When it is up, nothing is shown. */}

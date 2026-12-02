@@ -1,30 +1,37 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { Children, isValidElement, useEffect, useRef, useState } from "react";
 import { ConsoleIcon } from "@/components/console-icon";
 
 export const cx = (...parts) => parts.filter(Boolean).join(" ");
 
 // ── Buttons ──────────────────────────────────────────────────────────────────────────────────
 
+// One button for the whole console: a full pill, a soft top-lit gradient with a thin inner highlight and a
+// glow for the main one, and a small press. Anything that looks like a button but is a link or a hand-made
+// <button> uses `buttonClass` so it matches.
 const BUTTON = {
-  primary: "bg-brand text-ink hover:bg-brand-dark font-bold",
-  secondary: "bg-card-2 text-white hover:bg-white/10 border border-line",
-  ghost: "text-muted hover:text-white hover:bg-white/5",
-  danger: "bg-accent/15 text-accent hover:bg-accent/25 border border-accent/30 font-semibold",
+  primary: "bg-gradient-to-b from-[#58e682] to-[#2fcf5a] text-ink font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_6px_18px_-6px_rgba(61,220,104,0.55)] hover:from-[#6bec92] hover:to-[#37d862] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_8px_22px_-6px_rgba(61,220,104,0.7)]",
+  secondary: "bg-gradient-to-b from-[#1f1f1f] to-[#141414] text-white font-semibold border border-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.07)] hover:border-white/25 hover:from-[#272727] hover:to-[#1a1a1a]",
+  ghost: "text-muted font-semibold hover:text-white hover:bg-white/8",
+  danger: "bg-accent/12 text-accent font-semibold border border-accent/35 hover:bg-accent/22",
 };
+
+export function buttonClass(variant = "primary", size = "md", className) {
+  return cx(
+    "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-full tracking-[0.01em] transition-all duration-200 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-offset-2 focus-visible:ring-offset-black",
+    size === "sm" ? "h-8 px-4 text-xs" : size === "lg" ? "h-12 px-7 text-[15px]" : "h-10 px-5 text-sm",
+    BUTTON[variant],
+    className
+  );
+}
 
 export function Button({ variant = "primary", size = "md", loading = false, className, children, disabled, ...rest }) {
   return (
     <button
       type="button"
       disabled={disabled || loading}
-      className={cx(
-        "inline-flex items-center justify-center gap-2 rounded-xl transition-colors disabled:cursor-not-allowed disabled:opacity-50",
-        size === "sm" ? "px-3.5 py-1.5 text-xs" : "px-5 py-2.5 text-sm",
-        BUTTON[variant],
-        className
-      )}
+      className={buttonClass(variant, size, className)}
       {...rest}
     >
       {loading ? <Spinner size={14} /> : null}
@@ -181,7 +188,15 @@ export function Avatar({ name, image, size = 40 }) {
 // ── Forms ────────────────────────────────────────────────────────────────────────────────────
 
 const CONTROL =
-  "w-full rounded-2xl border border-line bg-card-2 px-4 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-brand/60 disabled:opacity-50";
+  "w-full rounded-full border border-white/10 bg-gradient-to-b from-[#1c1c1c] to-[#141414] px-5 py-2.5 text-sm text-white placeholder:text-zinc-500 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] transition-colors hover:border-white/20 focus:border-brand/70 focus:shadow-[0_0_0_3px_rgba(61,220,104,0.15)] disabled:opacity-50";
+
+// Tabs and filter pills: a pill-shaped track, and a green pill for the chosen one (same look as the main button).
+export const SEG_WRAP = "inline-flex max-w-full items-center gap-1 rounded-full border border-white/10 bg-card p-1";
+export const segClass = (active) =>
+  cx(
+    "shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-semibold transition-all duration-200",
+    active ? "bg-gradient-to-b from-[#58e682] to-[#2fcf5a] text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_4px_14px_-6px_rgba(61,220,104,0.6)]" : "text-muted hover:bg-white/8 hover:text-white"
+  );
 
 export function Field({ label, hint, children }) {
   return (
@@ -194,12 +209,81 @@ export function Field({ label, hint, children }) {
 }
 
 export const Input = ({ className, ...rest }) => <input className={cx(CONTROL, className)} {...rest} />;
-export const Select = ({ className, children, ...rest }) => (
-  <select className={cx(CONTROL, "pr-8", className)} {...rest}>
-    {children}
-  </select>
-);
-export const Textarea = ({ className, ...rest }) => <textarea className={cx(CONTROL, "min-h-20", className)} {...rest} />;
+// Reads the <option>s given as children (also inside fragments and .map) into a plain list.
+function optionsOf(children) {
+  const out = [];
+  Children.forEach(children, (c) => {
+    if (!isValidElement(c)) return;
+    if (c.type === "option") out.push({ value: String(c.props.value ?? c.props.children), label: c.props.children, disabled: !!c.props.disabled });
+    else if (c.props?.children) out.push(...optionsOf(c.props.children));
+  });
+  return out;
+}
+
+/**
+ * A dropdown with the same use as <select> (value, onChange(e) with e.target.value, <option> children), but
+ * its list is our own: a rounded panel under the button, so it matches the rest instead of the browser's grey menu.
+ */
+export function Select({ className, wrapClassName, children, value, onChange, disabled, "aria-label": ariaLabel, ...rest }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef(null);
+  const options = optionsOf(children);
+  const current = options.find((o) => o.value === String(value ?? ""));
+  useEffect(() => {
+    if (!open) return;
+    const away = (e) => { if (!box.current?.contains(e.target)) setOpen(false); };
+    document.addEventListener("pointerdown", away);
+    return () => document.removeEventListener("pointerdown", away);
+  }, [open]);
+  const pick = (o) => {
+    setOpen(false);
+    if (o.value !== String(value ?? "")) onChange?.({ target: { value: o.value }, currentTarget: { value: o.value } });
+  };
+  const move = (dir) => {
+    const list = options.filter((o) => !o.disabled);
+    const i = list.findIndex((o) => o.value === String(value ?? ""));
+    const next = list[Math.max(0, Math.min(list.length - 1, i + dir))];
+    if (next) pick(next);
+  };
+  return (
+    <div ref={box} className={cx("relative", wrapClassName ?? "w-full")} onKeyDown={(e) => {
+      if (e.key === "Escape") setOpen(false);
+      else if (e.key === "ArrowDown" && !open) { e.preventDefault(); setOpen(true); }
+      else if (e.key === "ArrowDown") { e.preventDefault(); move(1); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); move(-1); }
+    }}>
+      <button
+        type="button"
+        disabled={disabled}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={ariaLabel}
+        onClick={() => setOpen((v) => !v)}
+        className={cx(CONTROL, "flex items-center justify-between gap-3 text-left", open && "border-brand/70 shadow-[0_0_0_3px_rgba(61,220,104,0.15)]", className)}
+        {...rest}
+      >
+        <span className={cx("min-w-0 flex-1 truncate", !current && "text-zinc-500")}>{current?.label ?? ""}</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={cx("shrink-0 text-muted transition-transform duration-200", open && "rotate-180")}><path d="m6 9 6 6 6-6" /></svg>
+      </button>
+      {open ? (
+        <ul role="listbox" className="chat-pop absolute left-0 right-0 top-full z-40 mt-2 max-h-64 min-w-40 overflow-y-auto rounded-2xl border border-white/10 bg-[#141414] p-1.5 shadow-2xl shadow-black/70">
+          {options.map((o) => {
+            const chosen = o.value === String(value ?? "");
+            return (
+              <li key={o.value} role="option" aria-selected={chosen} aria-disabled={o.disabled || undefined}
+                onClick={() => !o.disabled && pick(o)}
+                className={cx("flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3.5 py-2 text-sm transition-colors", o.disabled ? "cursor-not-allowed opacity-40" : chosen ? "bg-brand/15 font-semibold text-white" : "text-zinc-200 hover:bg-white/8 hover:text-white")}>
+                <span className="truncate">{o.label}</span>
+                {chosen ? <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 text-brand"><path d="m5 12 4 4L19 6" /></svg> : null}
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+export const Textarea = ({ className, ...rest }) => <textarea className={cx(CONTROL, "min-h-20 !rounded-2xl", className)} {...rest} />;
 
 /** An on/off switch. `label` is read out; nothing is shown next to it. */
 export function Switch({ checked, onChange, label, disabled }) {

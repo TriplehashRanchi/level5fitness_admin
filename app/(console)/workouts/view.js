@@ -6,7 +6,7 @@ import { useApi } from "@/lib/use-api";
 import { WEEKDAYS, WEEK_ORDER } from "@/lib/dates";
 import AdminOnly from "@/components/admin-only";
 import { ListTable, TwoLine } from "@/components/table";
-import { Alert, Badge, Button, Card, CardTitle, cx, EmptyState, Field, Input, Modal, PageHeader, PageSpinner, Select } from "@/components/ui";
+import { Alert, Badge, Button, Card, CardTitle, cx, EmptyState, Field, Input, Modal, PageHeader, PageSpinner, Select, SEG_WRAP, segClass } from "@/components/ui";
 
 const LEVEL_LABEL = { beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced", all: "All levels" };
 const BLANK = { title: "", categorySlug: "", level: "beginner", durationMin: "30", kcalEstimate: "250", exerciseCount: "", focus: "", coach: "", icon: "dumbbell", isProgram: false, isActive: true };
@@ -120,7 +120,7 @@ function WorkoutsTab({ catalog, reload, say }) {
           search={{ value: query, onChange: setQuery, placeholder: "Search workouts" }}
           filters={{ options: [{ id: "all", label: "All", count: workouts.length }, { id: "live", label: "Live", count: liveCount }, { id: "off", label: "Off", count: workouts.length - liveCount }], value: show, onChange: setShow }}
           toolbar={
-            <Select aria-label="Category" value={category} onChange={(e) => setCategory(e.target.value)} className="!w-auto !rounded-xl !py-2">
+            <Select aria-label="Category" value={category} onChange={(e) => setCategory(e.target.value)} wrapClassName="w-auto shrink-0" className="h-10 !py-0 pr-4">
               <option value="">All categories</option>
               {categories.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
             </Select>
@@ -283,10 +283,10 @@ function Workouts() {
   return (
     <>
       <PageHeader title="Workouts" subtitle="The workouts members can browse and start in the app." />
-      <div className="mb-5 flex gap-1 self-start rounded-full bg-card p-1" role="tablist" aria-label="Sections" style={{ width: "fit-content" }}>
+      <div className={cx("mb-5", SEG_WRAP)} role="tablist" aria-label="Sections">
         {TABS.map((t) => (
           <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
-            className={cx("rounded-full px-4 py-1.5 text-sm font-semibold transition", tab === t.id ? "bg-brand text-ink" : "text-muted hover:text-white")}>
+            className={segClass(tab === t.id)}>
             {t.label}
           </button>
         ))}

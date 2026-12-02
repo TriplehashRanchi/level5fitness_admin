@@ -9,7 +9,7 @@ import { addDays, fullDate, todayKey } from "@/lib/dates";
 import { useApi } from "@/lib/use-api";
 import { useAuth } from "@/lib/auth";
 import { PLANS_CHANGED } from "@/components/group-plan";
-import { Alert, Avatar, Button, cx, EmptyState, Field, Input, Modal, PageHeader, PageSpinner, Select, Switch, Textarea } from "@/components/ui";
+import { Alert, Avatar, Button, cx, EmptyState, Field, Input, Modal, PageHeader, PageSpinner, Select, Switch, Textarea, SEG_WRAP, segClass } from "@/components/ui";
 
 /** The most work one request may do (clients × days × items). The API enforces the same number. */
 const MAX_WORK = 1500;
@@ -177,9 +177,9 @@ function Plans({ initialClient }) {
         <aside aria-label="Who gets it" className="xl:sticky xl:top-[calc(var(--bar)+1rem)] xl:self-start">
           <section className="rounded-2xl border border-line bg-card p-5">
             <h2 className="mb-3 text-[15px] font-semibold text-white">Who gets it</h2>
-            <div className="flex gap-1 rounded-xl bg-card-2 p-1" role="tablist" aria-label="Who gets it">
+            <div className={cx("flex w-full", SEG_WRAP)} role="tablist" aria-label="Who gets it">
               {MODES.map((m) => (
-                <button key={m.id} type="button" role="tab" aria-selected={mode === m.id} onClick={() => chooseMode(m.id)} className={cx("flex-1 rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors", mode === m.id ? "bg-brand text-ink" : "text-muted hover:text-white")}>
+                <button key={m.id} type="button" role="tab" aria-selected={mode === m.id} onClick={() => chooseMode(m.id)} className={cx(segClass(mode === m.id), "flex-1")}>
                   {m.label}
                 </button>
               ))}
@@ -193,7 +193,7 @@ function Plans({ initialClient }) {
                   <label className="relative block flex-1">
                     <span className="sr-only">Search clients</span>
                     <svg className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></svg>
-                    <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search" className="w-full rounded-xl border border-line bg-card-2 py-2 pl-9 pr-3 text-sm text-white placeholder:text-muted focus:border-brand/60 focus:outline-none" />
+                    <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search" className="w-full rounded-full border border-white/10 bg-card-2 py-2 pl-9 pr-3 text-sm text-white placeholder:text-muted focus:border-brand/60 focus:outline-none" />
                   </label>
                   {mode === "some" ? <button type="button" onClick={tickShown} className="shrink-0 text-xs font-semibold text-brand hover:underline">{allShown ? "Untick all" : "Tick all"}</button> : null}
                 </div>
@@ -227,7 +227,7 @@ function Plans({ initialClient }) {
                 <span className="mb-1.5 block text-sm font-semibold text-zinc-200">For how many days</span>
                 <div className="flex flex-wrap gap-1.5" role="group" aria-label="For how many days">
                   {SPANS.map((n) => (
-                    <button key={n} type="button" aria-pressed={span === n} onClick={() => setSpan(n)} className={cx("rounded-xl border px-4 py-2 text-sm font-semibold transition-colors", span === n ? "border-brand/50 bg-brand text-ink" : "border-line bg-card-2 text-zinc-200 hover:border-white/25")}>
+                    <button key={n} type="button" aria-pressed={span === n} onClick={() => setSpan(n)} className={cx(segClass(span === n), "border border-white/10", span !== n && "bg-card-2")}>
                       {n === 1 ? "1 day" : `${n} days`}
                     </button>
                   ))}

@@ -8,12 +8,15 @@ import { useApi } from "@/lib/use-api";
 import { useChatInbox } from "@/lib/chat-inbox";
 import { timeAgo } from "@/lib/dates";
 import { adherencePercent, fmtKg, GOAL_LABEL } from "@/lib/body";
-import { Alert, Avatar, Button, cx, PageHeader, Skeleton } from "@/components/ui";
+import { Alert, Avatar, Button, buttonClass, cx, PageHeader, Skeleton } from "@/components/ui";
 
 // The dashboard: black page, near-black panels, green for what is alive. Every number on it comes from
 // the gym's own records; where there is no data for something, the panel says so instead of inventing it.
 
 const BRAND = "#3ddc68";
+const SKY = "#38bdf8";
+const VIOLET = "#a78bfa";
+const AMBER = "#fbbf24";
 const today = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short" });
 const dayMonth = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 
@@ -43,8 +46,8 @@ function Icon({ name, size = 18, className }) {
 }
 
 /** The tinted square an icon sits in. */
-function Tile({ icon, tone = "brand", size = 40 }) {
-  const tones = { brand: "bg-brand/12 text-brand", warn: "bg-warn/12 text-warn", bad: "bg-accent/12 text-accent", quiet: "bg-white/6 text-zinc-300" };
+function Tile({ icon, tone = "quiet", size = 40 }) {
+  const tones = { brand: "bg-brand/12 text-brand", sky: "bg-sky/12 text-sky", violet: "bg-violet-400/12 text-violet-400", warn: "bg-warn/12 text-warn", bad: "bg-accent/12 text-accent", quiet: "bg-white/6 text-zinc-300" };
   return (
     <span className={cx("flex shrink-0 items-center justify-center rounded-xl", tones[tone])} style={{ width: size, height: size }}>
       <Icon name={icon} size={Math.round(size * 0.46)} />
@@ -73,7 +76,7 @@ const ViewAll = ({ href, children = "View all" }) => (
 );
 
 /** A small line that shows which way a figure has been going. Drawn only when there is a real series that moved. */
-function Spark({ values }) {
+function Spark({ values, color = "#a8b3ac" }) {
   if (!values || values.length < 2 || values.every((v) => v === values[0])) return null;
   const w = 96;
   const h = 40;
@@ -84,13 +87,13 @@ function Spark({ values }) {
   return (
     <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true" className="shrink-0">
       <defs>
-        <linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={BRAND} stopOpacity="0.35" />
-          <stop offset="1" stopColor={BRAND} stopOpacity="0" />
+        <linearGradient id={`spark${color.slice(1)}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={color} stopOpacity="0.22" />
+          <stop offset="1" stopColor={color} stopOpacity="0" />
         </linearGradient>
       </defs>
-      <path d={`${line} L${w} ${h} L0 ${h} Z`} fill="url(#sparkFill)" />
-      <path d={line} fill="none" stroke={BRAND} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d={`${line} L${w} ${h} L0 ${h} Z`} fill={`url(#spark${color.slice(1)})`} />
+      <path d={line} fill="none" stroke={color} strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -127,11 +130,11 @@ function CountUp({ value }) {
   return <>{shown}</>;
 }
 
-function Stat({ icon, label, value, trend, note, spark, tone }) {
+function Stat({ icon, label, value, trend, note, spark, tone, color, hex }) {
   return (
     <Panel className="flex flex-col justify-between gap-4">
       <div className="flex items-center gap-3">
-        <Tile icon={icon} tone={tone === "warn" ? "warn" : "brand"} />
+        <Tile icon={icon} tone={tone === "warn" ? "warn" : color ?? "quiet"} />
         <p className="min-w-0 truncate text-sm font-medium text-zinc-200">{label}</p>
       </div>
       <div className="flex items-end justify-between gap-3">
@@ -146,14 +149,14 @@ function Stat({ icon, label, value, trend, note, spark, tone }) {
             {note}
           </p>
         </div>
-        <Spark values={spark} />
+        <Spark values={spark} color={hex} />
       </div>
     </Panel>
   );
 }
 
 /** A small ring with a figure in the middle. `ratio` 0 to 1; null draws an empty ring. */
-function Ring({ ratio, label }) {
+function Ring({ ratio, label, color = BRAND }) {
   const r = 17;
   const c = 2 * Math.PI * r;
   const part = Math.max(0, Math.min(1, ratio ?? 0));
@@ -161,7 +164,7 @@ function Ring({ ratio, label }) {
     <span className="relative flex h-11 w-11 shrink-0 items-center justify-center">
       <svg width="44" height="44" viewBox="0 0 44 44" className="absolute inset-0 -rotate-90" aria-hidden="true">
         <circle cx="22" cy="22" r={r} fill="none" stroke="rgba(255,255,255,0.09)" strokeWidth="4" />
-        {part > 0 ? <circle cx="22" cy="22" r={r} fill="none" stroke={BRAND} strokeWidth="4" strokeLinecap="round" strokeDasharray={`${c * part} ${c}`} /> : null}
+        {part > 0 ? <circle cx="22" cy="22" r={r} fill="none" stroke={color} strokeWidth="4" strokeLinecap="round" strokeDasharray={`${c * part} ${c}`} /> : null}
       </svg>
       <span className="text-[10px] font-bold tabular-nums text-white">{label}</span>
     </span>
@@ -170,10 +173,10 @@ function Ring({ ratio, label }) {
 
 const ROW = "flex items-center gap-3 rounded-xl bg-white/[0.03] px-3.5 py-3";
 
-function TodayRow({ icon, title, detail, ring }) {
+function TodayRow({ icon, title, detail, ring, tone }) {
   return (
     <li className={ROW}>
-      <Tile icon={icon} size={36} />
+      <Tile icon={icon} size={36} tone={tone} />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-semibold text-white">{title}</span>
         <span className="block truncate text-xs text-muted">{detail}</span>
@@ -204,8 +207,8 @@ function GrowthChart({ days }) {
     <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={`Members went from ${days[0]?.total ?? 0} to ${days[days.length - 1]?.total ?? 0} in the last 30 days`}>
       <defs>
         <linearGradient id="growthBar" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={BRAND} />
-          <stop offset="1" stopColor="#1c7a3a" />
+          <stop offset="0" stopColor={SKY} stopOpacity="0.9" />
+          <stop offset="1" stopColor={SKY} stopOpacity="0.2" />
         </linearGradient>
       </defs>
       {[0, 1, 2, 3, 4].map((i) => (
@@ -221,7 +224,7 @@ function GrowthChart({ days }) {
         return (
           <g key={d.day}>
             {h > 0 ? <rect className="rise" style={{ animationDelay: `${i * 16}ms` }} x={x} y={y(d.total)} width={barW} height={h} rx="2.5" fill="url(#growthBar)" /> : <rect x={x} y={y(0) - 2} width={barW} height="2" rx="1" fill="rgba(255,255,255,0.12)" />}
-            {joined > 0 ? <rect className="rise" style={{ animationDelay: `${i * 16 + 300}ms` }} x={x} y={y(d.joined)} width={barW} height={joined} rx="2.5" fill="#cfd6d1" /> : null}
+            {joined > 0 ? <rect className="rise" style={{ animationDelay: `${i * 16 + 300}ms` }} x={x} y={y(d.joined)} width={barW} height={joined} rx="2.5" fill={BRAND} /> : null}
             {(days.length - 1 - i) % 5 === 0 ? <text x={x + barW / 2} y={H - 8} textAnchor="middle" fontSize="13" fill="#8fa396">{dayMonth.format(new Date(`${d.day}T00:00:00Z`))}</text> : null}
           </g>
         );
@@ -237,7 +240,7 @@ const monthName = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "
 
 /**
  * The last 12 weeks as a grid like a contribution calendar: one column a week, one row a weekday, and the
- * greener a day, the more workouts members logged that day. A glance shows which days the gym comes alive.
+ * brighter a day, the more workouts members logged that day. A glance shows which days the gym comes alive.
  */
 function ActivityHeat({ rows, todayKey }) {
   const counts = Object.fromEntries(rows.map((r) => [r.day, r.n]));
@@ -253,7 +256,7 @@ function ActivityHeat({ rows, todayKey }) {
   const top = 18;
   const W = left + weeks * (CW + GAP);
   const H = top + 7 * (CH + GAP);
-  const fill = (n) => (n === 0 ? "rgba(255,255,255,0.06)" : `rgba(61,220,104,${[0, 0.28, 0.5, 0.75, 1][Math.min(4, Math.ceil((n / max) * 4))]})`);
+  const fill = (n) => (n === 0 ? "rgba(255,255,255,0.06)" : `rgba(167,139,250,${[0, 0.28, 0.5, 0.75, 1][Math.min(4, Math.ceil((n / max) * 4))]})`);
   const cells = [];
   const labels = [];
   let lastMonth = -1;
@@ -283,14 +286,14 @@ function ActivityHeat({ rows, todayKey }) {
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-muted">
         <span>{total ? `${total} workout${total === 1 ? "" : "s"} logged in 12 weeks` : "No workouts logged yet"}</span>
         <span className="flex items-center gap-1.5" aria-hidden="true">
-          Less {[0, 1, 2, 3, 4].map((l) => <span key={l} className="h-3 w-5 rounded-[4px]" style={{ background: l === 0 ? "rgba(255,255,255,0.06)" : `rgba(61,220,104,${[0, 0.28, 0.5, 0.75, 1][l]})` }} />)} More
+          Less {[0, 1, 2, 3, 4].map((l) => <span key={l} className="h-3 w-5 rounded-[4px]" style={{ background: l === 0 ? "rgba(255,255,255,0.06)" : `rgba(167,139,250,${[0, 0.28, 0.5, 0.75, 1][l]})` }} />)} More
         </span>
       </div>
     </div>
   );
 }
 
-const GOAL_COLORS = { lose: "#3ddc68", maintain: "#1c8f3f", gain: "#e6efe9" };
+const GOAL_COLORS = { lose: BRAND, maintain: SKY, gain: AMBER };
 const GOAL_NAMES = { lose: "Lose weight", maintain: "Stay at weight", gain: "Gain weight" };
 
 /** What members want to do, as one ring in three shades: who is losing, keeping or gaining weight. */
@@ -376,7 +379,7 @@ function DietitianLoad({ rows }) {
             <span className="text-xs tabular-nums text-zinc-200">{d.disabled ? "Disabled" : `${d.clients} client${d.clients === 1 ? "" : "s"}`}</span>
           </div>
           <div className="h-2 overflow-hidden rounded-full bg-white/[0.07]">
-            <div className="grow-x h-full rounded-full bg-gradient-to-r from-[#1c7a3a] to-brand" style={{ width: `${Math.max(d.clients ? 4 : 0, (d.clients / scale) * 100)}%`, animationDelay: `${i * 90}ms` }} />
+            <div className="grow-x h-full rounded-full bg-gradient-to-r from-[#1d6f96] to-sky" style={{ width: `${Math.max(d.clients ? 4 : 0, (d.clients / scale) * 100)}%`, animationDelay: `${i * 90}ms` }} />
           </div>
         </li>
       ))}
@@ -428,27 +431,27 @@ function QuickAction({ href, icon, label, primary }) {
       href={href}
       className={cx(
         "flex min-h-[84px] flex-col items-center justify-center gap-2 rounded-xl border px-2 text-center text-xs font-semibold transition-colors",
-        primary ? "border-brand/50 bg-brand/15 text-white hover:bg-brand/25" : "border-line bg-white/[0.03] text-zinc-200 hover:border-brand/40 hover:text-white"
+        primary ? "border-white/20 bg-white/[0.07] text-white hover:bg-white/[0.12]" : "border-line bg-white/[0.03] text-zinc-200 hover:border-brand/40 hover:text-white"
       )}
     >
-      <Icon name={icon} size={20} className={primary ? "text-brand" : "text-zinc-300"} />
+      <Icon name={icon} size={20} className="text-zinc-300" />
       {label}
     </Link>
   );
 }
 
-/** The green block: the 90-day habit challenge and the group missions, the things that keep members coming back. */
+/** The engagement block: the 90-day habit challenge and the group missions, the things that keep members coming back. */
 function ChallengeCard() {
   return (
-    <section className="relative flex min-h-[220px] min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-brand/30 bg-gradient-to-br from-[#0f3d1f] via-[#0a2614] to-black p-6">
-      <svg className="pointer-events-none absolute -right-10 -top-10 text-brand" width="240" height="240" viewBox="0 0 240 240" fill="none" stroke="currentColor" aria-hidden="true">
-        {[40, 70, 100, 130].map((r) => <circle key={r} cx="150" cy="90" r={r} strokeWidth="14" opacity={0.16 - r / 1200} />)}
+    <section className="relative flex min-h-[220px] min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-line bg-card p-6">
+      <svg className="pointer-events-none absolute -right-10 -top-10 text-white" width="240" height="240" viewBox="0 0 240 240" fill="none" stroke="currentColor" aria-hidden="true">
+        {[40, 70, 100, 130].map((r) => <circle key={r} cx="150" cy="90" r={r} strokeWidth="14" opacity={0.06 - r / 4000} />)}
       </svg>
       <div className="relative">
         <h2 className="text-xl font-semibold leading-tight text-white">Member<br />engagement</h2>
         <p className="mt-2 max-w-[15rem] text-sm leading-6 text-zinc-300">The 90-day habit challenge and group missions keep members coming back.</p>
       </div>
-      <Link href="/community" className="relative mt-5 inline-flex w-fit items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-ink transition-colors hover:bg-brand-dark">
+      <Link href="/community" className={buttonClass("primary", "md", "relative mt-5 w-fit")}>
         Community <Icon name="arrow" size={15} />
       </Link>
     </section>
@@ -500,9 +503,9 @@ function AdminDashboard() {
 
   const shortcuts = (
     <>
-      <Link href="/members" className="inline-flex items-center gap-2 rounded-xl bg-brand px-3.5 py-2 text-sm font-bold text-ink transition-colors hover:bg-brand-dark"><Icon name="joined" size={16} />Assign member</Link>
+      <Link href="/members" className={buttonClass("primary")}><Icon name="joined" size={16} />Assign member</Link>
       {[["/dietitians", "shield", "Invite dietitian"], ["/workouts", "workout", "Add workout"], ["/classes", "calendar", "Schedule class"]].map(([href, icon, label]) => (
-        <Link key={href} href={href} className="hidden items-center gap-2 rounded-xl border border-line bg-card px-3.5 py-2 text-sm font-medium text-zinc-200 transition-colors hover:border-brand/40 hover:text-white md:inline-flex"><Icon name={icon} size={16} className="text-muted" />{label}</Link>
+        <Link key={href} href={href} className={buttonClass("secondary", "md", "max-md:hidden")}><Icon name={icon} size={16} className="text-muted" />{label}</Link>
       ))}
     </>
   );
@@ -513,9 +516,9 @@ function AdminDashboard() {
       {error ? <Failure error={error} reload={request.reload} /> : !o ? <Loading /> : (
         <div className="space-y-4 pb-10">
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <Stat icon="members" label="Total members" value={o.members} note={`${o.newMembers7} joined in 7 days`} spark={growth.map((d) => d.total)} />
-            <Stat icon="pulse" label="Active members" value={o.activeMembers7} trend={trendOf(o.activeMembers7, data.compare?.activeMembersPrev7)} note="vs the week before" />
-            <Stat icon="joined" label="New this week" value={o.newMembers7} trend={trendOf(o.newMembers7, data.compare?.newMembersPrev7)} note="vs the week before" spark={growth.slice(-14).map((d) => d.joined)} />
+            <Stat icon="members" color="brand" hex={BRAND} label="Total members" value={o.members} note={`${o.newMembers7} joined in 7 days`} spark={growth.map((d) => d.total)} />
+            <Stat icon="pulse" color="sky" label="Active members" value={o.activeMembers7} trend={trendOf(o.activeMembers7, data.compare?.activeMembersPrev7)} note="vs the week before" />
+            <Stat icon="joined" color="violet" hex={VIOLET} label="New this week" value={o.newMembers7} trend={trendOf(o.newMembers7, data.compare?.newMembersPrev7)} note="vs the week before" spark={growth.slice(-14).map((d) => d.joined)} />
             <Stat icon="shield" label="Awaiting a dietitian" value={o.unassignedClients} note={`${o.dietitians} active dietitian${o.dietitians === 1 ? "" : "s"}`} tone={o.unassignedClients ? "warn" : undefined} />
           </div>
 
@@ -524,7 +527,7 @@ function AdminDashboard() {
               <PanelTitle
                 id="growth-title"
                 icon="members"
-                action={<span className="hidden shrink-0 items-center gap-4 text-xs text-muted sm:flex"><span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-brand" />Members</span><span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-zinc-300" />Joined that day</span></span>}
+                action={<span className="hidden shrink-0 items-center gap-4 text-xs text-muted sm:flex"><span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-sky" />Members</span><span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-brand" />Joined that day</span></span>}
               >
                 Membership trend
               </PanelTitle>
@@ -555,9 +558,9 @@ function AdminDashboard() {
             <Panel aria-labelledby="today-title">
               <PanelTitle id="today-title" icon="calendar" action={<span className="shrink-0 text-xs text-muted">{today.format(new Date())}</span>}>Today at the gym</PanelTitle>
               <ul className="space-y-2.5">
-                <TodayRow icon="check" title="Diet plans followed" detail={o.planned7 ? `${o.done7} of ${o.planned7} items · 7 days` : "Nothing planned this week"} ring={<Ring ratio={percent == null ? null : percent / 100} label={percent == null ? "–" : `${percent}%`} />} />
-                <TodayRow icon="plan" title="Classes" detail={classes.length ? `${classes.length} scheduled today` : "None scheduled today"} ring={<Ring ratio={classes.length ? 1 : null} label={classes.length} />} />
-                <TodayRow icon="shield" title="Dietitians" detail={o.pendingInvites ? `${o.pendingInvites} more invited` : "Active on the team"} ring={<Ring ratio={o.dietitians ? o.dietitians / (o.dietitians + o.pendingInvites) : null} label={o.dietitians} />} />
+                <TodayRow icon="check" tone="brand" title="Diet plans followed" detail={o.planned7 ? `${o.done7} of ${o.planned7} items · 7 days` : "Nothing planned this week"} ring={<Ring ratio={percent == null ? null : percent / 100} label={percent == null ? "–" : `${percent}%`} />} />
+                <TodayRow icon="plan" tone="violet" title="Classes" detail={classes.length ? `${classes.length} scheduled today` : "None scheduled today"} ring={<Ring color={VIOLET} ratio={classes.length ? 1 : null} label={classes.length} />} />
+                <TodayRow icon="shield" tone="sky" title="Dietitians" detail={o.pendingInvites ? `${o.pendingInvites} more invited` : "Active on the team"} ring={<Ring color={SKY} ratio={o.dietitians ? o.dietitians / (o.dietitians + o.pendingInvites) : null} label={o.dietitians} />} />
               </ul>
             </Panel>
           </div>

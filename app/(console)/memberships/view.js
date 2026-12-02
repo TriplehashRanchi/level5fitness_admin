@@ -6,7 +6,7 @@ import { api, messageOf } from "@/lib/api";
 import { useApi } from "@/lib/use-api";
 import AdminOnly from "@/components/admin-only";
 import { ListTable, PersonCell } from "@/components/table";
-import { Alert, Badge, Button, Field, Input, Modal, PageHeader, PageSpinner, Select, Switch, Textarea } from "@/components/ui";
+import { Alert, Badge, Button, Field, Input, Modal, PageHeader, PageSpinner, Select, Switch, Textarea, SEG_WRAP, segClass } from "@/components/ui";
 
 const dayText = (d) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }).format(new Date(`${d}T00:00:00`));
 const VIEWS = [
@@ -55,7 +55,7 @@ function Renewals() {
           defaultSort="ends"
           noun="membership"
           toolbar={
-            <Select value={within} onChange={(e) => setWithin(e.target.value)} aria-label="Ending within" className="w-auto">
+            <Select value={within} onChange={(e) => setWithin(e.target.value)} aria-label="Ending within" wrapClassName="w-auto shrink-0" className="h-10 !py-0">
               <option value="14">Ending in 14 days</option>
               <option value="30">Ending in 30 days</option>
               <option value="60">Ending in 60 days</option>
@@ -177,9 +177,9 @@ function Memberships() {
   return (
     <>
       <PageHeader title="Memberships" subtitle="Who is on which plan, until when, and who is coming up for renewal." />
-      <div className="mb-5 flex flex-wrap gap-2" role="tablist" aria-label="Memberships views">
+      <div className={`mb-5 ${SEG_WRAP}`} role="tablist" aria-label="Memberships views">
         {VIEWS.map((v) => (
-          <button key={v.id} type="button" role="tab" aria-selected={view === v.id} onClick={() => setView(v.id)} className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors ${view === v.id ? "border-brand bg-brand/15 text-brand" : "border-line text-zinc-300 hover:bg-white/5"}`}>{v.label}</button>
+          <button key={v.id} type="button" role="tab" aria-selected={view === v.id} onClick={() => setView(v.id)} className={segClass(view === v.id)}>{v.label}</button>
         ))}
       </div>
       {view === "renewals" ? <Renewals /> : view === "all" ? <AllMemberships /> : <Plans />}
