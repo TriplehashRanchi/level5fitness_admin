@@ -440,24 +440,6 @@ function QuickAction({ href, icon, label, primary }) {
   );
 }
 
-/** The engagement block: the 90-day habit challenge and the group missions, the things that keep members coming back. */
-function ChallengeCard() {
-  return (
-    <section className="relative flex min-h-[220px] min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-line bg-card p-6">
-      <svg className="pointer-events-none absolute -right-10 -top-10 text-white" width="240" height="240" viewBox="0 0 240 240" fill="none" stroke="currentColor" aria-hidden="true">
-        {[40, 70, 100, 130].map((r) => <circle key={r} cx="150" cy="90" r={r} strokeWidth="14" opacity={0.06 - r / 4000} />)}
-      </svg>
-      <div className="relative">
-        <h2 className="text-xl font-semibold leading-tight text-white">Member<br />engagement</h2>
-        <p className="mt-2 max-w-[15rem] text-sm leading-6 text-zinc-300">The 90-day habit challenge and group missions keep members coming back.</p>
-      </div>
-      <Link href="/community" className={buttonClass("primary", "md", "relative mt-5 w-fit")}>
-        Community <Icon name="arrow" size={15} />
-      </Link>
-    </section>
-  );
-}
-
 function PersonRow({ href, name, image, line, online, right }) {
   const body = (
     <>
@@ -487,7 +469,6 @@ function AdminDashboard() {
   const { data, error } = request;
   const o = data?.overview;
   const growth = data?.growth ?? [];
-  const classes = data?.todayClasses ?? [];
   const recent = data?.recentMembers ?? [];
   const percent = o ? adherencePercent(o.done7, o.planned7) : null;
   const waiting = (conversations ?? []).filter((c) => c.unread > 0);
@@ -496,7 +477,6 @@ function AdminDashboard() {
 
   const tasks = o ? [
     o.unassignedClients ? { href: "/members", tone: "bad", icon: "alert", title: `${o.unassignedClients} member${o.unassignedClients === 1 ? "" : "s"} without a dietitian`, detail: "They share their profile and are waiting" } : null,
-    data.openCases ? { href: "/cases", tone: data.escalatedCases ? "bad" : "warn", icon: "alert", title: `${data.openCases} case${data.openCases === 1 ? "" : "s"} need a person${data.escalatedCases ? ` (${data.escalatedCases} escalated)` : ""}`, detail: "Clients who went quiet or fell behind" } : null,
     o.pendingInvites ? { href: "/dietitians", tone: "warn", icon: "alert", title: `${o.pendingInvites} invitation${o.pendingInvites === 1 ? "" : "s"} not accepted yet`, detail: "Invited dietitians who have not signed in" } : null,
     unread ? { href: "/messages", tone: "good", icon: "chat", title: `${unread} unread message${unread === 1 ? "" : "s"}`, detail: waiting.map((c) => c.name).slice(0, 3).join(", ") || "From your dietitians" } : null,
   ].filter(Boolean) : [];
@@ -504,7 +484,7 @@ function AdminDashboard() {
   const shortcuts = (
     <>
       <Link href="/members" className={buttonClass("primary")}><Icon name="joined" size={16} />Assign member</Link>
-      {[["/dietitians", "shield", "Invite dietitian"], ["/workouts", "workout", "Add workout"], ["/classes", "calendar", "Schedule class"]].map(([href, icon, label]) => (
+      {[["/dietitians", "shield", "Invite dietitian"], ["/workouts", "workout", "Add workout"]].map(([href, icon, label]) => (
         <Link key={href} href={href} className={buttonClass("secondary", "md", "max-md:hidden")}><Icon name={icon} size={16} className="text-muted" />{label}</Link>
       ))}
     </>
@@ -540,8 +520,6 @@ function AdminDashboard() {
                 {data.goals?.length ? <GoalDonut goals={data.goals} /> : <Nothing>Goals appear once members finish setting up their profile.</Nothing>}
               </div>
             </Panel>
-
-            <ChallengeCard />
           </div>
 
           <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-[1.5fr_1fr_0.85fr]">
@@ -559,31 +537,12 @@ function AdminDashboard() {
               <PanelTitle id="today-title" icon="calendar" action={<span className="shrink-0 text-xs text-muted">{today.format(new Date())}</span>}>Today at the gym</PanelTitle>
               <ul className="space-y-2.5">
                 <TodayRow icon="check" tone="brand" title="Diet plans followed" detail={o.planned7 ? `${o.done7} of ${o.planned7} items · 7 days` : "Nothing planned this week"} ring={<Ring ratio={percent == null ? null : percent / 100} label={percent == null ? "–" : `${percent}%`} />} />
-                <TodayRow icon="plan" tone="violet" title="Classes" detail={classes.length ? `${classes.length} scheduled today` : "None scheduled today"} ring={<Ring color={VIOLET} ratio={classes.length ? 1 : null} label={classes.length} />} />
                 <TodayRow icon="shield" tone="sky" title="Dietitians" detail={o.pendingInvites ? `${o.pendingInvites} more invited` : "Active on the team"} ring={<Ring color={SKY} ratio={o.dietitians ? o.dietitians / (o.dietitians + o.pendingInvites) : null} label={o.dietitians} />} />
               </ul>
             </Panel>
           </div>
 
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            <Panel aria-labelledby="classes-title">
-              <PanelTitle id="classes-title" icon="calendar" action={<ViewAll href="/classes" />}>Today’s classes</PanelTitle>
-              {classes.length === 0 ? <Nothing>No classes on the timetable for today.</Nothing> : (
-                <ul className="space-y-2.5">
-                  {classes.slice(0, 4).map((c, i) => (
-                    <li key={c.id} className={cx(ROW, i === 0 && "border-l-2 border-brand")}>
-                      <Tile icon="workout" size={34} tone={i === 0 ? "brand" : "quiet"} />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-semibold text-white">{c.name}</span>
-                        <span className="block truncate text-xs text-muted">{c.startTime} · {c.durationMin} min</span>
-                      </span>
-                      <span className="shrink-0 text-xs font-semibold tabular-nums text-zinc-200">{c.booked}/{c.capacity}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Panel>
-
             <Panel aria-labelledby="load-title">
               <PanelTitle id="load-title" icon="shield" action={<ViewAll href="/dietitians">Manage</ViewAll>}>Dietitian workload</PanelTitle>
               {data.dietitianLoad?.length ? <DietitianLoad rows={data.dietitianLoad} /> : <Nothing>No dietitians yet. Invite the first one from Dietitians.</Nothing>}

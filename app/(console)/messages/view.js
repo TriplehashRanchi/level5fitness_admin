@@ -1,10 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/lib/auth";
-import { messageOf } from "@/lib/api";
+import { api, messageOf } from "@/lib/api";
 import { ADMIN_KEY, chatPathOf, useChatInbox } from "@/lib/chat-inbox";
 import { keyOf, timeAgo, todayKey, fmtTime } from "@/lib/dates";
 import ChatDetails from "@/components/chat/chat-details";
@@ -57,6 +57,65 @@ function ConversationRow({ c, active, today, onOpen }) {
   );
 }
 
+const GROUP_PREFIX = "group:";
+
+/**
+ * Every group inside the communities this person runs (all of them for the admin), for staff to read along
+ * and write in: one entry per group, with its community. Asked again every half minute.
+ */
+function useGroups() {
+  const [groups, setGroups] = useState(null);
+  const load = useCallback(async () => {
+    try {
+      const communities = (await api("/dietitian/community")).groups ?? [];
+      setGroups(communities.flatMap((c) => (c.chats ?? []).map((g) => ({ ...g, communityId: c.id, communityName: c.name, members: c.members }))));
+    } catch {
+      setGroups((g) => g ?? []);
+    }
+  }, []);
+  useEffect(() => {
+    queueMicrotask(load);
+    const id = setInterval(() => document.visibilityState === "visible" && load(), 30_000);
+    return () => clearInterval(id);
+  }, [load]);
+  return groups;
+}
+
+function groupPreview(last) {
+  if (!last) return null;
+  if (last.mine) return <><span className="text-muted">You: </span>{last.body}</>;
+  const who = last.from === "admin" ? "L5 Fitness team" : last.name || "Former member";
+  return <><span className="text-muted">{who}: </span>{last.body}</>;
+}
+
+function GroupRow({ g, active, today, onOpen }) {
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-current={active ? "true" : undefined}
+        className={cx("flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left transition-colors", active ? "bg-brand/10 ring-1 ring-inset ring-brand/20" : "hover:bg-white/5")}
+      >
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-white">
+          {g.chatMode === "staff" ? (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 10v4h3l6 4V6l-6 4H4z" /><path d="M17 9a4 4 0 0 1 0 6" /></svg>
+          ) : (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /></svg>
+          )}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="flex items-baseline justify-between gap-2">
+            <span className="truncate text-sm font-semibold text-white">{g.name}</span>
+            {g.last ? <span className="shrink-0 text-[11px] tabular-nums text-muted">{shortTime(g.last.createdAt, today)}</span> : null}
+          </span>
+          <span className="mt-0.5 block truncate text-xs text-muted">{groupPreview(g.last) ?? (g.chatMode === "staff" ? "Team only · No messages yet" : "No messages yet")}</span>
+        </span>
+      </button>
+    </li>
+  );
+}
+
 function NothingOpen({ isAdmin, total }) {
   return (
     <div className="hidden h-full flex-col items-center justify-center px-8 text-center lg:flex">
@@ -77,6 +136,7 @@ export default function MessagesPage() {
   const { staff } = useAuth();
   const isAdmin = staff.role === "admin";
   const { conversations, error, total, reload } = useChatInbox();
+  const groups = useGroups();
   const router = useRouter();
   const pathname = usePathname();
   const selected = useSearchParams().get("with");
@@ -97,8 +157,15 @@ export default function MessagesPage() {
     );
   }, [conversations, query, onlyUnread, selected]);
 
-  const current = conversations?.find((c) => c.key === selected) ?? null;
-  const unknown = !!selected && conversations && !current;
+  const shownGroups = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return onlyUnread ? [] : (groups ?? []).filter((g) => !q || g.name.toLowerCase().includes(q) || g.communityName.toLowerCase().includes(q));
+  }, [groups, query, onlyUnread]);
+  const groupId = selected?.startsWith(GROUP_PREFIX) ? selected.slice(GROUP_PREFIX.length) : null;
+  const currentGroup = groupId ? groups?.find((g) => g.id === groupId) ?? null : null;
+
+  const current = groupId ? null : conversations?.find((c) => c.key === selected) ?? null;
+  const unknown = !!selected && (groupId ? !!groups && !currentGroup : conversations && !current);
 
   return (
     // The top bar is a couple of pixels taller than --bar on a phone (two rows and their border).
@@ -143,7 +210,7 @@ export default function MessagesPage() {
             <div className="space-y-2 p-2" role="status" aria-label="Loading conversations…">
               {[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-16 w-full rounded-2xl" />)}
             </div>
-          ) : shown.length === 0 ? (
+          ) : shown.length === 0 && shownGroups.length === 0 ? (
             <div className="px-5 py-12 text-center">
               <p className="text-sm font-semibold text-white">
                 {conversations.length === 0 ? (isAdmin ? "No dietitians yet" : "No clients yet") : onlyUnread && !query ? "You are all caught up" : "Nobody matches"}
@@ -156,15 +223,43 @@ export default function MessagesPage() {
               {isAdmin && conversations.length === 0 ? <Link href="/dietitians" className="mt-4 inline-block text-xs font-semibold text-brand hover:underline">Go to Dietitians</Link> : null}
             </div>
           ) : (
-            <ul className="space-y-0.5">
-              {shown.map((c) => <ConversationRow key={c.key} c={c} today={today} active={c.key === selected} onOpen={() => open(c.key)} />)}
-            </ul>
+            <>
+              <ul className="space-y-0.5">
+                {shown.map((c) => <ConversationRow key={c.key} c={c} today={today} active={c.key === selected} onOpen={() => open(c.key)} />)}
+              </ul>
+              {/* Each community, with its groups under it. */}
+              {[...new Set(shownGroups.map((g) => g.communityId))].map((cid) => {
+                const inside = shownGroups.filter((g) => g.communityId === cid);
+                return (
+                  <div key={cid}>
+                    <p className="truncate px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-widest text-muted">{inside[0].communityName}</p>
+                    <ul className="space-y-0.5" aria-label={`${inside[0].communityName} groups`}>
+                      {inside.map((g) => <GroupRow key={g.id} g={g} today={today} active={selected === GROUP_PREFIX + g.id} onOpen={() => open(GROUP_PREFIX + g.id)} />)}
+                    </ul>
+                  </div>
+                );
+              })}
+            </>
           )}
         </div>
       </aside>
 
-      <section className={cx("min-w-0 flex-1 flex-col lg:flex", selected ? "flex" : "hidden")} aria-label={current ? `Conversation with ${current.name}` : "Conversation"}>
-        {current ? (
+      <section className={cx("min-w-0 flex-1 flex-col lg:flex", selected ? "flex" : "hidden")} aria-label={current ? `Conversation with ${current.name}` : currentGroup ? `${currentGroup.communityName}, ${currentGroup.name} chat` : "Conversation"}>
+        {currentGroup ? (
+          <ChatPanel
+            key={selected}
+            className="h-full"
+            wide
+            group
+            convKey={selected}
+            path={`/dietitian/community/groups/${encodeURIComponent(currentGroup.id)}/chat`}
+            role={staff.role}
+            name={currentGroup.name}
+            image={null}
+            note={`${currentGroup.communityName} · ${currentGroup.members} ${currentGroup.members === 1 ? "member" : "members"}${currentGroup.chatMode === "staff" ? " · Team only" : ""} · you write as ${isAdmin ? "L5 Fitness team" : "their host"}`}
+            onBack={() => open(null)}
+          />
+        ) : current ? (
           <ChatPanel
             key={current.key}
             className="h-full"
@@ -183,7 +278,7 @@ export default function MessagesPage() {
         ) : unknown ? (
           <div className="flex h-full flex-col items-center justify-center px-8 text-center">
             <p className="text-base font-semibold text-white">This conversation is not available</p>
-            <p className="mt-1 max-w-sm text-sm text-muted">{isAdmin ? "That dietitian was not found." : "That client is not assigned to you (any more)."}</p>
+            <p className="mt-1 max-w-sm text-sm text-muted">{groupId ? "That group was not found, or its community is switched off." : isAdmin ? "That dietitian was not found." : "That client is not assigned to you (any more)."}</p>
             <Button variant="secondary" size="sm" className="mt-4" onClick={() => open(null)}>All conversations</Button>
           </div>
         ) : (

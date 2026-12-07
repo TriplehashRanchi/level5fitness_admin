@@ -421,7 +421,7 @@ export function Section({ id, title, description, action, tone, children, classN
       <header className="mb-5 flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
         <div className="min-w-0">
           <h2 id={id ? `${id}-title` : undefined} className="text-lg font-semibold tracking-tight text-white">{title}</h2>
-          {description ? <p className="mt-1 max-w-2xl text-sm leading-6 text-muted">{description}</p> : null}
+          
         </div>
         {action ? <div className="flex flex-wrap items-center gap-2">{action}</div> : null}
       </header>

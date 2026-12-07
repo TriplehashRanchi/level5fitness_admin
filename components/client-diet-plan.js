@@ -129,7 +129,7 @@ export default function ClientDietPlan({ id, day, today, plan, onChanged, langua
       {plan.error ? <SectionError onRetry={plan.reload}>{messageOf(plan.error)}</SectionError> : null}
       {!plan.data && !plan.error ? <SectionSkeleton rows={3} label="Loading the diet plan…" /> : null}
       {plan.data && items.length === 0 ? (
-        <Empty title="Nothing planned for this day yet">Use “+ Add item” to add a meal, or “Copy previous day” to reuse yesterday’s plan.</Empty>
+        <Empty title="Nothing planned for this day" />
       ) : null}
 
       <div className="space-y-5">
@@ -187,12 +187,10 @@ export default function ClientDietPlan({ id, day, today, plan, onChanged, langua
           <Field label="What to eat">
             <Input value={form.title} onChange={(e) => set("title", e.target.value)} maxLength={100} placeholder="e.g. Oats with fruit" autoFocus />
           </Field>
-          <Field label="Details (optional)" hint="Quantity, how to cook, notes">
-            <Textarea value={form.details} onChange={(e) => set("details", e.target.value)} maxLength={300} />
-          </Field>
-          <Field label="Calories (optional)">
-            <Input inputMode="numeric" value={form.calories} onChange={(e) => set("calories", e.target.value.replace(/\D/g, "").slice(0, 4))} placeholder="e.g. 320" />
-          </Field>
+          <div className="grid gap-4 sm:grid-cols-[1fr_8rem]">
+            <Field label="Note"><Input value={form.details} onChange={(e) => set("details", e.target.value)} maxLength={300} placeholder="Optional" /></Field>
+            <Field label="kcal"><Input inputMode="numeric" value={form.calories} onChange={(e) => set("calories", e.target.value.replace(/\D/g, "").slice(0, 4))} placeholder="Optional" /></Field>
+          </div>
         </form>
       </Modal>
 

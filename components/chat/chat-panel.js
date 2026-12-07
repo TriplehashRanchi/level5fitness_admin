@@ -1,13 +1,21 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { messageOf } from "@/lib/api";
+import { api, messageOf } from "@/lib/api";
 import { useChatInbox } from "@/lib/chat-inbox";
 import { dayLabel, fmtTime, keyOf, timeAgo, todayKey } from "@/lib/dates";
 import { useChat } from "@/lib/use-chat";
 import { Avatar, Button, cx, Skeleton } from "@/components/ui";
 
 const MAX_LENGTH = 2000;
+const GROUP_MAX_LENGTH = 1000;
+
+/** In a community group: who wrote a message, as shown above it. */
+function senderOf(m) {
+  if (m.from === "admin") return "L5 Fitness team";
+  if (m.from === "dietitian") return `${m.name || "Dietitian"} · Dietitian`;
+  return m.name || "Former member";
+}
 
 /** Things a dietitian says often. A click puts the text in the box; it is sent only when they press Send. */
 const QUICK_REPLIES = [
@@ -72,8 +80,10 @@ function TypingBubble({ name, image }) {
  *   active    false until the panel is really on screen; nothing loads or is marked read before
  *   wide      the panel may be very wide: keep the messages in a centred column
  *   onProfile when given, the picture and name at the top are a button (the Messages page opens the details with it)
+ *   group     a community group's chat: many people, each message shows who wrote it, no "seen";
+ *             staff can remove any message (it goes for everyone)
  */
-export default function ChatPanel({ convKey, path, role, name, image, note, active = true, header = true, action, quickReplies = false, blocked, onBack, onProfile, className, wide = false }) {
+export default function ChatPanel({ convKey, path, role, name, image, note, active = true, header = true, action, quickReplies = false, blocked, onBack, onProfile, className, wide = false, group = false }) {
   // On a very wide screen the conversation stays a comfortable reading width, in the middle.
   const column = wide ? "mx-auto w-full max-w-4xl" : "";
   const inbox = useChatInbox();
@@ -192,8 +202,24 @@ export default function ChatPanel({ convKey, path, role, name, image, note, acti
   };
 
   const today = todayKey();
-  const status = theyType ? "typing…" : peer?.online ? "Online" : peer?.lastSeenAt ? `Last seen ${timeAgo(peer.lastSeenAt)}` : note;
-  const left = MAX_LENGTH - text.length;
+  const status = group ? note : theyType ? "typing…" : peer?.online ? "Online" : peer?.lastSeenAt ? `Last seen ${timeAgo(peer.lastSeenAt)}` : note;
+  const maxLength = group ? GROUP_MAX_LENGTH : MAX_LENGTH;
+  const left = maxLength - text.length;
+  /** Messages in a row from the same person sit together. */
+  const senderKey = (m) => (m.mine ? "me" : group ? `${m.from}:${m.name ?? ""}` : "them");
+  const [removing, setRemoving] = useState(null);
+  const remove = async (m) => {
+    if (!window.confirm("Remove this message? It is removed for everyone in the group.")) return;
+    setRemoving(m.id);
+    try {
+      await api(`/dietitian/community/messages/${encodeURIComponent(m.id)}`, { method: "DELETE" });
+      chat.drop(m.id);
+    } catch (e) {
+      window.alert(messageOf(e));
+    } finally {
+      setRemoving(null);
+    }
+  };
 
   return (
     <div className={cx("flex min-h-0 flex-col", className)}>
@@ -257,8 +283,8 @@ export default function ChatPanel({ convKey, path, role, name, image, note, acti
             {rows.length === 0 ? (
               <div className="flex flex-1 flex-col items-center justify-center text-center">
                 <Avatar name={name} image={image} size={72} />
-                <p className="mt-4 text-base font-semibold text-white">Start the conversation</p>
-                <p className="mt-1 max-w-xs text-sm leading-6 text-muted">Say hello to {who}. They get a notification and can answer from {role === "admin" ? "the console or the app" : "the app"}.</p>
+                <p className="mt-4 text-base font-semibold text-white">{group ? "No messages yet" : "Start the conversation"}</p>
+                <p className="mt-1 max-w-xs text-sm leading-6 text-muted">{group ? `Say hello to ${who}. Members of the group read it in the app.` : `Say hello to ${who}. They get a notification and can answer from ${role === "admin" ? "the console or the app" : "the app"}.`}</p>
               </div>
             ) : null}
             {hasMore ? (
@@ -266,15 +292,15 @@ export default function ChatPanel({ convKey, path, role, name, image, note, acti
                 <Button variant="ghost" size="sm" onClick={older} loading={loadingOlder}>{loadingOlder ? "Loading…" : "Show earlier messages"}</Button>
               </div>
             ) : rows.length > 0 ? (
-              <p className="mb-3 mt-auto text-center text-[11px] text-muted">This is the start of your conversation with {who}.</p>
+              <p className="mb-3 mt-auto text-center text-[11px] text-muted">{group ? `This is the start of ${who}'s group chat.` : `This is the start of your conversation with ${who}.`}</p>
             ) : null}
             {rows.map((m, i) => {
               const prev = rows[i - 1];
               const next = rows[i + 1];
               const day = keyOf(new Date(m.createdAt));
               const startsDay = !prev || keyOf(new Date(prev.createdAt)) !== day;
-              const startsRun = startsDay || prev.mine !== m.mine;
-              const endsRun = !next || next.mine !== m.mine || keyOf(new Date(next.createdAt)) !== day || !!m.state !== !!next.state;
+              const startsRun = startsDay || senderKey(prev) !== senderKey(m);
+              const endsRun = !next || senderKey(next) !== senderKey(m) || keyOf(new Date(next.createdAt)) !== day || !!m.state !== !!next.state;
               const seen = m.mine && !m.state && !!seenAt && seenAt >= m.createdAt;
               return (
                 <div key={m.id}>
@@ -285,8 +311,11 @@ export default function ChatPanel({ convKey, path, role, name, image, note, acti
                   ) : null}
                   <div className={cx("flex items-end gap-2", endsRun ? "mb-3" : "mb-0.5")}>
                     {/* Their picture beside the last message of each run; the same room is kept on the others so the bubbles line up. */}
-                    {!m.mine ? <span className={cx("w-7 shrink-0", endsRun ? "mb-5" : "")} aria-hidden="true">{endsRun ? <Avatar name={name} image={image} size={28} /> : null}</span> : null}
-                    <div className={cx("flex min-w-0 flex-1 flex-col", m.mine ? "items-end" : "items-start")}>
+                    {!m.mine ? <span className={cx("w-7 shrink-0", endsRun ? "mb-5" : "")} aria-hidden="true">{endsRun ? <Avatar name={group ? senderOf(m) : name} image={group ? null : image} size={28} /> : null}</span> : null}
+                    <div className={cx("group/msg flex min-w-0 flex-1 flex-col", m.mine ? "items-end" : "items-start")}>
+                      {group && !m.mine && startsRun ? (
+                        <p className={cx("mx-1 mb-1 truncate text-xs font-semibold", m.from === "member" ? "text-muted" : "text-brand")}>{senderOf(m)}</p>
+                      ) : null}
                       <p
                         className={cx(
                           "max-w-[min(78%,34rem)] whitespace-pre-wrap break-words px-3.5 py-2 text-sm leading-6",
@@ -298,9 +327,19 @@ export default function ChatPanel({ convKey, path, role, name, image, note, acti
                           i >= rows.length - 2 ? "chat-pop" : ""
                         )}
                       >
-                        <span className="sr-only">{m.mine ? "You: " : `${who}: `}</span>
+                        <span className="sr-only">{m.mine ? "You: " : `${group ? senderOf(m) : who}: `}</span>
                         <Body text={m.body} mine={m.mine} />
                       </p>
+                      {group && !m.state ? (
+                        <button
+                          type="button"
+                          onClick={() => remove(m)}
+                          disabled={removing === m.id}
+                          className="mx-1 mt-0.5 text-[11px] font-semibold text-muted opacity-0 transition-opacity hover:text-accent focus:opacity-100 group-hover/msg:opacity-100"
+                        >
+                          {removing === m.id ? "Removing…" : "Remove"}
+                        </button>
+                      ) : null}
                       {m.state === "failed" ? (
                         <p className="mt-1 flex items-center gap-2 text-xs text-accent" role="alert">
                           <span className="font-semibold">Not sent{m.reason?.status >= 400 && m.reason.status < 500 && m.reason.status !== 429 ? `: ${messageOf(m.reason)}` : "."}</span>
@@ -312,7 +351,7 @@ export default function ChatPanel({ convKey, path, role, name, image, note, acti
                           {m.state === "waiting" ? "Waiting for the connection…" : m.state === "sending" ? "Sending…" : (
                             <>
                               <time dateTime={m.createdAt}>{fmtTime(m.createdAt)}</time>
-                              {m.mine ? <><Ticks seen={seen} /><span className={seen ? "text-brand" : ""}>{seen ? "Seen" : "Sent"}</span></> : null}
+                              {m.mine && !group ? <><Ticks seen={seen} /><span className={seen ? "text-brand" : ""}>{seen ? "Seen" : "Sent"}</span></> : null}
                             </>
                           )}
                         </p>
@@ -393,7 +432,7 @@ export default function ChatPanel({ convKey, path, role, name, image, note, acti
                       submit();
                     }
                   }}
-                  maxLength={MAX_LENGTH}
+                  maxLength={maxLength}
                   rows={1}
                   placeholder={`Message ${who}`}
                   className="min-h-11 flex-1 resize-none rounded-3xl border border-line bg-card-2 px-4 py-2.5 text-sm leading-6 text-white placeholder:text-muted focus:border-brand/60 focus:outline-none"

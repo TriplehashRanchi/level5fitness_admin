@@ -1,11 +1,6 @@
-import View from "./view";
+import { redirect } from "next/navigation";
 
-export const metadata = { title: "Sessions" };
-
-// This page only appears after the browser has confirmed who is signed in, so there is nothing to
-// prerender for instant navigation. Declaring that keeps the dev overlay from warning about it.
-export const instant = false;
-
+// Calls and sessions are not part of the console menu any more; an old link goes to the dashboard.
 export default function Page() {
-  return <View />;
+  redirect("/dashboard");
 }

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { api, messageOf } from "@/lib/api";
 import { useApi } from "@/lib/use-api";
 import { fullDate } from "@/lib/dates";
+import WorkoutPicker from "@/components/workout-picker";
 import { Alert, Badge, Button, ConfirmDialog, Field, Input, Section, SectionError, SectionSkeleton, Textarea } from "@/components/ui";
 
 /** Keyed by member/day below so unsaved edits never leak into another date. */
@@ -61,6 +62,11 @@ function TrainingBody({ memberId, day }) {
       {!request.data && !request.error ? <SectionSkeleton rows={4} label="Loading the exercise plan…" /> : null}
       {request.data ? (
         <form onSubmit={save} className="space-y-4">
+          <div>
+            <p className="mb-2 text-sm font-semibold text-zinc-200">Pick a saved workout</p>
+            <WorkoutPicker chosen={current.title} onPick={(w) => setDraft({ ...current, ...w })} />
+          </div>
+          <p className="border-t border-line pt-4 text-sm font-semibold text-zinc-200">Or write a new one</p>
           <Field label="Workout title"><Input required maxLength={80} value={current.title ?? ""} onChange={(e) => set("title", e.target.value)} placeholder="e.g. Full body strength" /></Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Duration (minutes)"><Input type="number" inputMode="numeric" required min={1} max={600} step={1} value={current.durationMin ?? ""} onChange={(e) => set("durationMin", e.target.value)} /></Field>
@@ -86,7 +92,6 @@ export default function ClientTrainingEditor({ memberId, day, picker }) {
     <Section
       id="exercise"
       title="Exercise plan"
-      description="The workout this client does on the chosen day. Saving puts it on their home screen in the app."
     >
       <div className="mb-5">{picker}</div>
       <TrainingBody key={`${memberId}:${day}`} memberId={memberId} day={day} />

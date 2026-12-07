@@ -8,10 +8,8 @@ import { messageOf } from "@/lib/api";
 import { useApi } from "@/lib/use-api";
 import { useChatInbox } from "@/lib/chat-inbox";
 import { adherencePercent, fmtKg, GOAL_LABEL } from "@/lib/body";
-import GroupPlanDialog from "@/components/group-plan";
-import { STAGES } from "@/lib/cases";
 import { Chevron, ListTable, MeterCell, PersonCell, TwoLine } from "@/components/table";
-import { Alert, Badge, Button, EmptyState, PageHeader, PageSpinner, StatCard } from "@/components/ui";
+import { Alert, Badge, Button, EmptyState, PageHeader, PageSpinner } from "@/components/ui";
 
 /** Where a client stands this week: no plan, on track (70%+), or behind. */
 function statusOf(c) {
@@ -34,8 +32,11 @@ export default function ClientsPage() {
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
-  const [adding, setAdding] = useState(false);
   const router = useRouter();
+  // The admin has one list for clients and members: Members.
+  useEffect(() => {
+    if (isAdmin) router.replace("/members");
+  }, [isAdmin, router]);
 
   // Search after a short pause in typing.
   useEffect(() => {
@@ -43,7 +44,7 @@ export default function ClientsPage() {
     return () => clearTimeout(t);
   }, [query]);
 
-  const { data, latest: last, error, reload } = useApi(`/dietitian/clients${search ? `?q=${encodeURIComponent(search)}` : ""}`);
+  const { data, latest: last, error, reload } = useApi(isAdmin ? null : `/dietitian/clients${search ? `?q=${encodeURIComponent(search)}` : ""}`);
   // Unread chat messages per client; brought up to date the moment a client writes.
   const { conversations } = useChatInbox();
   const unread = useMemo(() => Object.fromEntries((conversations ?? []).filter((c) => c.kind === "client" && c.unread).map((c) => [c.key, c.unread])), [conversations]);
@@ -83,15 +84,6 @@ export default function ClientsPage() {
         </div>
       ),
     },
-    {
-      key: "stage", header: "Stage", nowrap: true, sort: (c) => c.lifecycle ?? "",
-      cell: (c) => (c.lifecycle && STAGES[c.lifecycle] ? (
-        <div className="flex items-center gap-1.5">
-          <Badge tone={STAGES[c.lifecycle].tone}>{STAGES[c.lifecycle].label}</Badge>
-          {c.openCases ? <Badge tone="warn">{c.openCases} {c.openCases === 1 ? "case" : "cases"}</Badge> : null}
-        </div>
-      ) : <span className="text-muted">–</span>),
-    },
     { key: "plan", header: "Plan, last 7 days", sort: (c) => c._s.percent, cell: (c) => <MeterCell percent={c._s.percent} note={c._s.percent == null ? null : `${c.done7}/${c.planned7}`} tone={c._s.bar} label="Plan completion" /> },
     { key: "goal", header: "Goal", nowrap: true, sort: (c) => GOAL_LABEL[c.goal], cell: (c) => GOAL_LABEL[c.goal] ?? <span className="text-muted">–</span> },
     { key: "weight", header: "Weight", nowrap: true, sort: (c) => c.weightKg, cell: (c) => <TwoLine main={fmtKg(c.weightKg)} note={`Target ${fmtKg(c.targetWeightKg)}`} /> },
@@ -99,25 +91,14 @@ export default function ClientsPage() {
     { key: "open", header: "Open", hidden: true, align: "right", cell: () => <span className="inline-flex text-muted"><Chevron /></span> },
   ];
 
+  if (isAdmin) return <PageSpinner />;
   return (
     <>
       <PageHeader
         title="Clients"
-        subtitle={isAdmin ? "Everyone assigned to a dietitian, and how their week is going." : "Clients the admin has assigned to you. Open a profile to add diet and exercise plans, or add one meal or workout for several clients at once."}
-        actions={isAdmin ? null : <Button onClick={() => setAdding(true)} disabled={!list || list.clients.length === 0}>+ Add diet or workout</Button>}
       />
-      {adding && list ? <GroupPlanDialog clients={list.clients} onClose={() => setAdding(false)} /> : null}
 
       {error ? <div className="mb-5"><Alert action={<Button variant="secondary" size="sm" onClick={reload}>Retry</Button>}>{messageOf(error)}</Alert></div> : null}
-
-      {list ? (
-        <div className="mb-6 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap">
-          <StatCard label="Total clients" value={counts.all} />
-          <StatCard label="On track" value={counts.good} tone="brand" hint="70%+ of plan done" />
-          <StatCard label="Falling behind" value={counts.behind} hint="Under 70% of plan done" />
-          <StatCard label="No plan" value={counts.noplan} tone={counts.noplan ? "warn" : undefined} hint="Nothing scheduled in 7 days" />
-        </div>
-      ) : null}
 
       {!data && !last && !error ? <PageSpinner /> : null}
       {list && clients.length === 0 && !search ? (

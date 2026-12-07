@@ -9,12 +9,11 @@ import { useAuth } from "@/lib/auth";
 import { ACTIVITY_LABEL, bmi, bmiBand, DIET_LABEL, SEX_LABEL } from "@/lib/body";
 import { deriveStats, lastSevenDays, recentWeekStarts } from "@/lib/client-stats";
 import { dayLabel, fmtTime, todayKey, weekOf } from "@/lib/dates";
-import ClientChat from "@/components/client-chat";
 import ClientDailyCheck from "@/components/client-daily-check";
+import ApplyPlan from "@/components/apply-plan";
 import ClientDietPlan, { DayStrip } from "@/components/client-diet-plan";
 import ClientHeader, { ClientHeaderSkeleton } from "@/components/client-header";
 import { PLANS_CHANGED } from "@/components/group-plan";
-import ClientJourney from "@/components/client-journey";
 import ClientReadings from "@/components/client-readings";
 import ClientReports from "@/components/client-reports";
 import ClientWeekly from "@/components/client-weekly";
@@ -25,7 +24,7 @@ import ClientTargets from "@/components/client-targets";
 import ClientTrainingEditor from "@/components/client-training-editor";
 import SectionNav from "@/components/section-nav";
 import WeightChart from "@/components/weight-chart";
-import { Chip, Empty, Section, SectionError, SectionSkeleton, Skeleton } from "@/components/ui";
+import { buttonClass, Chip, Empty, Section, SectionError, SectionSkeleton, Skeleton } from "@/components/ui";
 
 const ok = (v) => typeof v === "number" && Number.isFinite(v);
 /** "peanuts, dairy; shellfish" → ["peanuts", "dairy", "shellfish"] */
@@ -93,6 +92,7 @@ export default function ClientPage() {
   const enc = encodeURIComponent(id);
   const [today] = useState(todayKey);
   const [day, setDay] = useState(today);
+  const [tab, setTab] = useState("overview");
   const week = weekOf(day);
 
   const detail = useApi(`/dietitian/clients/${enc}`);
@@ -129,7 +129,7 @@ export default function ClientPage() {
   if (detail.error) {
     return (
       <>
-        <Link href={isAdmin ? "/members" : "/clients"} className="text-sm font-semibold text-brand hover:underline">← {isAdmin ? "Members" : "Clients"}</Link>
+        <Link href={isAdmin ? "/members" : "/clients"} className={buttonClass("secondary", "sm")}>← {isAdmin ? "Members" : "Clients"}</Link>
         <div className="mt-4">
           <SectionError onRetry={detail.reload}>{detail.error.status === 404 ? (isAdmin ? "This member has no client page yet. They need to finish their profile, agree to share it, and have a dietitian. You can assign a dietitian from Members." : "This client was not found, or is not assigned to you.") : messageOf(detail.error)}</SectionError>
         </div>
@@ -148,12 +148,14 @@ export default function ClientPage() {
 
   return (
     <div className="space-y-5 pb-16">
-      <Link href="/clients" className="inline-block text-sm font-semibold text-brand hover:underline">← Clients</Link>
+      <Link href={isAdmin ? "/members" : "/clients"} className={buttonClass("secondary", "sm", "w-fit")}>← {isAdmin ? "Members" : "Clients"}</Link>
 
       {d ? <ClientHeader detail={d} stats={stats} ready={!weeksLoading} /> : <ClientHeaderSkeleton />}
 
-      <SectionNav skip={isAdmin ? ["chat"] : []} />
+      <SectionNav value={tab} onChange={setTab} />
 
+      {tab === "overview" ? (
+        <>
       <Section id="overview" title="Overview" description="The last 7 days, including today, against the targets.">
         {weeksError ? <div className="mb-4"><SectionError onRetry={reloadWeeks}>{messageOf(weeksError)}</SectionError></div> : null}
         <ClientOverview stats={stats} days={days} targets={targets} today={today} ready={!weeksLoading} />
@@ -161,49 +163,47 @@ export default function ClientPage() {
         {d ? <RecentWorkouts list={workouts} today={today} /> : <SectionSkeleton rows={2} label="Loading workouts…" />}
       </Section>
 
-      {d ? <ClientJourney memberId={id} lifecycle={d.lifecycle ?? null} onChanged={detail.reload} /> : null}
+          {d ? <ClientMembership memberId={id} membership={d.membership ?? null} onChanged={detail.reload} /> : null}
+          {d ? <ClientSafety memberId={id} profile={profile} pause={d.pause ?? null} withheld={!!d.healthWithheld} onChanged={detail.reload} /> : null}
+        </>
+      ) : null}
+      {tab === "week" ? (
+        <>
+          <ClientTargets memberId={id} onSaved={reloadWeeks} />
+          <ClientDailyCheck memberId={id} refreshToken={0} />
+          <ClientWeekly memberId={id} />
+        </>
+      ) : null}
 
-      {d ? <ClientMembership memberId={id} membership={d.membership ?? null} onChanged={detail.reload} /> : null}
+      {tab === "diet-plan" ? (
+        <Section id="diet-plan" title="Diet plan" action={isAdmin ? null : <ApplyPlan clientId={id} onApplied={refreshAll} />}>
+          <div className="mb-5">
+            <DayStrip day={day} setDay={setDay} week={week} today={today} summary={plan.data?.week ?? []} />
+          </div>
+          <ClientDietPlan id={id} day={day} today={today} plan={plan} onChanged={refreshAll} language={d?.client?.language} />
+        </Section>
+      ) : null}
 
-      {d ? <ClientSafety memberId={id} profile={profile} pause={d.pause ?? null} withheld={!!d.healthWithheld} onChanged={detail.reload} /> : null}
+      {tab === "exercise" ? (
+        <ClientTrainingEditor memberId={id} day={day} picker={<DayStrip day={day} setDay={setDay} week={week} today={today} />} />
+      ) : null}
 
-      {/* A client's chat is between them and their dietitian: the admin has no part in it. */}
-      {isAdmin ? null : <ClientChat memberId={id} name={d?.client?.name || d?.client?.email} image={d?.client?.image} />}
+      {tab === "progress" ? (
+        <>
+          <Section id="progress" title="Progress">
+            {!d ? <Skeleton className="h-64 w-full" /> : <WeightChart history={history} start={profile.startWeightKg} current={profile.weightKg} target={profile.targetWeightKg} />}
+          </Section>
+          <ClientReadings memberId={id} />
+        </>
+      ) : null}
 
-      <ClientTargets memberId={id} onSaved={reloadWeeks} />
+      {tab === "health" ? (
+        <Section id="health" title="Health profile">
+          {!d ? <SectionSkeleton rows={4} label="Loading the health profile…" /> : <HealthProfile profile={profile} client={d?.client} />}
+        </Section>
+      ) : null}
 
-      <ClientDailyCheck memberId={id} refreshToken={0} />
-
-      <ClientWeekly memberId={id} />
-
-      <Section
-        id="diet-plan"
-        title="Diet plan"
-        description="Plan the meals the client should eat. Pick a day, then add items or copy the day before."
-      >
-        <div className="mb-5">
-          <DayStrip day={day} setDay={setDay} week={week} today={today} summary={plan.data?.week ?? []} />
-        </div>
-        <ClientDietPlan id={id} day={day} today={today} plan={plan} onChanged={refreshAll} language={d?.client?.language} />
-      </Section>
-
-      <ClientTrainingEditor
-        memberId={id}
-        day={day}
-        picker={<DayStrip day={day} setDay={setDay} week={week} today={today} />}
-      />
-
-      <Section id="progress" title="Progress" description="Weigh-ins from the app, measured against the client's start and target weight.">
-        {!d ? <Skeleton className="h-64 w-full" /> : <WeightChart history={history} start={profile.startWeightKg} current={profile.weightKg} target={profile.targetWeightKg} />}
-      </Section>
-
-      <ClientReadings memberId={id} />
-
-      <Section id="health" title="Health profile" description="Read-only details from the client's profile. Keep these in mind when planning meals and workouts.">
-        {!d ? <SectionSkeleton rows={4} label="Loading the health profile…" /> : <HealthProfile profile={profile} client={d?.client} />}
-      </Section>
-
-      <ClientReports memberId={id} />
+      {tab === "reports" ? <ClientReports memberId={id} /> : null}
     </div>
   );
 }

@@ -32,6 +32,7 @@ const toBody = (f) => ({
 function Foods() {
   const { data, error, reload } = useApi("/admin/foods");
   const [query, setQuery] = useState("");
+  const [show, setShow] = useState("all");
   const [editing, setEditing] = useState(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState(null);
@@ -41,8 +42,12 @@ function Foods() {
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return (data?.foods ?? []).filter((f) => !q || JSON.stringify(f.names).toLowerCase().includes(q) || f.slug.includes(q));
-  }, [data, query]);
+    return (data?.foods ?? []).filter((f) => (show === "all" || (show === "on" ? f.active : !f.active)) && (!q || JSON.stringify(f.names).toLowerCase().includes(q) || f.slug.includes(q)));
+  }, [data, query, show]);
+  const counts = useMemo(() => {
+    const all = data?.foods ?? [];
+    return { all: all.length, on: all.filter((f) => f.active).length, off: all.filter((f) => !f.active).length };
+  }, [data]);
 
   const save = async () => {
     setBusy(true);
@@ -60,26 +65,25 @@ function Foods() {
 
   const columns = [
     { key: "name", header: "Food", sort: (f) => f.names.en, cell: (f) => <div><p className="font-medium text-white">{f.names.en}</p><p className="max-w-xs truncate text-xs text-muted">{["ml", "ta", "kn", "te"].map((l) => f.names[l]).filter(Boolean).join(" · ")}</p></div> },
-    { key: "category", header: "Kind", nowrap: true, sort: (f) => f.category, cell: (f) => nice(f.category) },
-    { key: "region", header: "Region", nowrap: true, sort: (f) => f.region, cell: (f) => nice(f.region) },
-    { key: "range", header: "Per portion", nowrap: true, cell: (f) => `${f.portions[0].kcal[0]} to ${f.portions[0].kcal[1]} kcal` },
-    { key: "style", header: "Oil / coconut", nowrap: true, cell: (f) => <span className="text-muted">{[f.oilMatters && "oil", f.coconutMatters && "coconut"].filter(Boolean).join(", ") || "–"}</span> },
+    { key: "category", header: "Kind", nowrap: true, sort: (f) => f.category, cell: (f) => <span className="capitalize text-zinc-300">{nice(f.category)}</span> },
+    { key: "diet", header: "Diet", nowrap: true, sort: (f) => f.diet, cell: (f) => <Badge tone={f.diet === "veg" ? "good" : f.diet === "egg" ? "warn" : "bad"}>{nice(f.diet)}</Badge> },
+    { key: "range", header: "Per portion", nowrap: true, sort: (f) => f.portions[0].kcal[0], cell: (f) => <span className="tabular-nums text-zinc-200">{f.portions[0].kcal[0]}–{f.portions[0].kcal[1]} kcal</span> },
     { key: "status", header: "Status", nowrap: true, cell: (f) => (f.active ? <Badge tone="good">Offered</Badge> : <Badge tone="neutral">Hidden</Badge>) },
   ];
 
   return (
     <>
-      <PageHeader title="Food library" subtitle="The dishes members pick from when they log a meal, and that dietitians use in plans. Calories are ranges for a household portion, never one exact number." />
-      <p className="mb-4 max-w-3xl text-sm leading-6 text-muted">The starting numbers are estimates from common Indian food tables and typical home recipes. Have a dietitian check them before launch, and correct any that do not match how your members cook.</p>
+      <PageHeader title="Food library" />
       {error ? <div className="mb-4"><Alert action={<Button variant="secondary" size="sm" onClick={reload}>Retry</Button>}>{messageOf(error)}</Alert></div> : null}
       {!data && !error ? <PageSpinner /> : null}
       {data ? (
         <ListTable
-          label="Foods" minWidth={900} rows={rows} rowKey={(f) => f.id} columns={columns} defaultSort="name" noun="food" total={data.foods.length}
+          label="Foods" minWidth={760} rows={rows} rowKey={(f) => f.id} columns={columns} defaultSort="name" noun="food" total={data.foods.length}
           search={{ value: query, onChange: setQuery, placeholder: "Search in any language", label: "Search foods" }}
+          filters={{ options: [{ id: "all", label: "All", count: counts.all }, { id: "on", label: "Offered", count: counts.on }, { id: "off", label: "Hidden", count: counts.off }], value: show, onChange: setShow, label: "Filter foods" }}
           onOpen={(f) => { setProblem(null); setEditing(toForm(f)); }}
-          action={<Button onClick={() => { setProblem(null); setEditing(blank()); }}>+ New food</Button>}
-          empty={{ title: "No foods yet", text: "Run the food seed (npm run seed:foods) in the API, or add one." }}
+          action={<Button size="sm" onClick={() => { setProblem(null); setEditing(blank()); }}><span aria-hidden="true" className="text-base leading-none">+</span> New food</Button>}
+          empty={{ title: "No foods yet", text: "Add the first one." }}
         />
       ) : null}
 
@@ -87,24 +91,23 @@ function Foods() {
         {editing ? (
           <div className="space-y-6">
             <div className="grid gap-4 sm:grid-cols-2">
-              {LANGS.map(([k, label]) => <Field key={k} label={`Name in ${label}`} hint={k === "en" ? "Required" : "Optional, but members searching in their language need it"}><Input value={editing.names[k]} maxLength={80} onChange={(e) => setName(k, e.target.value)} /></Field>)}
+              {LANGS.map(([k, label]) => <Field key={k} label={k === "en" ? "Name" : label}><Input value={editing.names[k]} maxLength={80} onChange={(e) => setName(k, e.target.value)} /></Field>)}
             </div>
-            <Field label="Other spellings" hint="Separated by commas, for example idly, idli"><Input value={editing.names.alt} onChange={(e) => setName("alt", e.target.value)} /></Field>
+            <Field label="Other spellings" hint="idly, idli"><Input value={editing.names.alt} onChange={(e) => setName("alt", e.target.value)} /></Field>
             <div className="grid gap-4 sm:grid-cols-4">
-              <Field label="Short name" hint="Small letters, numbers and _"><Input value={editing.slug} onChange={(e) => set({ slug: e.target.value })} /></Field>
+              <Field label="Short name"><Input value={editing.slug} onChange={(e) => set({ slug: e.target.value })} /></Field>
               <Field label="Kind"><Select value={editing.category} onChange={(e) => set({ category: e.target.value })}>{data.categories.map((c) => <option key={c} value={c}>{nice(c)}</option>)}</Select></Field>
               <Field label="Region"><Select value={editing.region} onChange={(e) => set({ region: e.target.value })}>{data.regions.map((c) => <option key={c} value={c}>{nice(c)}</option>)}</Select></Field>
               <Field label="Diet"><Select value={editing.diet} onChange={(e) => set({ diet: e.target.value })}>{data.diets.map((c) => <option key={c} value={c}>{nice(c)}</option>)}</Select></Field>
             </div>
             <div className="flex flex-wrap gap-6">
-              <Switch checked={editing.oilMatters} onChange={(v) => set({ oilMatters: v })} label="How much oil changes the estimate" />
-              <Switch checked={editing.coconutMatters} onChange={(v) => set({ coconutMatters: v })} label="How much coconut changes the estimate" />
-              <Switch checked={editing.active} onChange={(v) => set({ active: v })} label="Offered to members" />
+              <div className="flex items-center gap-3 text-sm text-zinc-200"><Switch checked={editing.oilMatters} onChange={(v) => set({ oilMatters: v })} label="Oil changes the estimate" />Oil changes the estimate</div>
+              <div className="flex items-center gap-3 text-sm text-zinc-200"><Switch checked={editing.coconutMatters} onChange={(v) => set({ coconutMatters: v })} label="Coconut changes the estimate" />Coconut changes the estimate</div>
+              <div className="flex items-center gap-3 text-sm text-zinc-200"><Switch checked={editing.active} onChange={(v) => set({ active: v })} label="Offered to members" />Offered to members</div>
             </div>
 
             <div>
               <h3 className="mb-2 text-sm font-semibold text-zinc-200">Portions</h3>
-              <p className="mb-3 text-xs text-muted">Each portion has a low and a high figure for one portion: calories, and protein in grams.</p>
               <div className="space-y-3">
                 {editing.portions.map((p, i) => (
                   <div key={i} className="grid gap-3 rounded-2xl border border-line bg-card-2/60 p-4 sm:grid-cols-[1fr_1fr_repeat(4,80px)_auto] sm:items-end">
@@ -120,7 +123,7 @@ function Foods() {
               </div>
               <Button className="mt-3" variant="secondary" size="sm" disabled={editing.portions.length >= 6} onClick={() => set({ portions: [...editing.portions, { ...blankPortion(), id: `portion${editing.portions.length + 1}` }] })}>+ Add a portion</Button>
             </div>
-            <Field label="Note" hint="Shown to nobody yet: for your own records, such as what a portion means"><Textarea value={editing.notes} maxLength={300} onChange={(e) => set({ notes: e.target.value })} /></Field>
+            <Field label="Note"><Textarea value={editing.notes} maxLength={300} onChange={(e) => set({ notes: e.target.value })} /></Field>
             {problem ? <Alert>{problem}</Alert> : null}
           </div>
         ) : null}

@@ -62,16 +62,6 @@ function toGroups(data) {
         icon: "workout",
       })),
     },
-    {
-      label: "Classes",
-      rows: data.classes.map((c) => ({
-        key: `c-${c.id}`,
-        href: "/classes",
-        title: c.name,
-        detail: [c.trainer, c.startTime, c.isActive ? null : "Hidden"].filter(Boolean).join(" · "),
-        icon: "class",
-      })),
-    },
   ];
   return groups.filter((g) => g.rows.length);
 }
@@ -103,7 +93,7 @@ const MODES = {
   admin: {
     path: (q) => `/admin/search?q=${encodeURIComponent(q)}`,
     toGroups,
-    label: "Search members, dietitians, workouts and classes",
+    label: "Search members, dietitians and workouts",
     placeholder: "Search members, dietitians, workouts…",
   },
   dietitian: {
@@ -115,7 +105,7 @@ const MODES = {
 };
 
 /**
- * The search box in the top bar. For the admin: members, dietitians, workouts and classes.
+ * The search box in the top bar. For the admin: members, dietitians and workouts.
  * For a dietitian: only the clients assigned to them.
  */
 export default function GlobalSearch({ className, role = "admin" }) {

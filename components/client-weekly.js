@@ -177,7 +177,7 @@ export default function ClientWeekly({ memberId }) {
             <Fact label="Check-ins">{card.wellbeing.checkins ? `${card.wellbeing.checkins} · sleep ${num(card.wellbeing.sleepHours, "h")}` : "None"}</Fact>
           </div>
           {card.wellbeing.checkins ? (
-            <p className="-mt-4 text-xs text-muted">Energy {num(card.wellbeing.energy)} · hunger {num(card.wellbeing.hunger)} · stress {num(card.wellbeing.stress)} (1 to 5, from the client&apos;s own check-ins)</p>
+            <p className="-mt-4 text-xs text-muted">Energy {num(card.wellbeing.energy)} · hunger {num(card.wellbeing.hunger)} · stress {num(card.wellbeing.stress)} (1 to 5, from the client&apos;s own check-ins){card.wellbeing.alcoholDrinks != null ? ` · alcohol ${card.wellbeing.alcoholDrinks} drink${card.wellbeing.alcoholDrinks === 1 ? "" : "s"} on ${card.wellbeing.drinkDays} day${card.wellbeing.drinkDays === 1 ? "" : "s"}` : ""}</p>
           ) : null}
 
           <div>

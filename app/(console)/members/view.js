@@ -5,16 +5,16 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { api, messageOf } from "@/lib/api";
 import { useApi } from "@/lib/use-api";
+import { useChatInbox } from "@/lib/chat-inbox";
 import { adherencePercent, fmtKg, GOAL_LABEL } from "@/lib/body";
-import { timeAgo } from "@/lib/dates";
 import AdminOnly from "@/components/admin-only";
 import { Chevron, ListTable, MeterCell, PersonCell, TwoLine } from "@/components/table";
 import { Alert, Badge, Button, cx, PageHeader, PageSpinner } from "@/components/ui";
 
 const FILTERS = [
-  { id: "unassigned", label: "Unassigned" },
-  { id: "assigned", label: "Assigned" },
   { id: "all", label: "All" },
+  { id: "unassigned", label: "Unassigned" },
+  { id: "assigned", label: "With a dietitian" },
 ];
 
 /** The dietitian picker as a small pill: dashed and amber while nobody is assigned. */
@@ -41,8 +41,7 @@ function AssignSelect({ label, value, onChange, disabled, children }) {
 function Members({ initialQuery }) {
   const [query, setQuery] = useState(initialQuery);
   const [search, setSearch] = useState(initialQuery);
-  // Coming from the top bar's search: look in everybody, not only the unassigned.
-  const [filter, setFilter] = useState(initialQuery ? "all" : "unassigned");
+  const [filter, setFilter] = useState("all");
   const [page, setPage] = useState(1);
   const [savingId, setSavingId] = useState(null);
   const [notice, setNotice] = useState(null);
@@ -69,6 +68,9 @@ function Members({ initialQuery }) {
   if (search) params.set("q", search);
   const members = useApi(`/admin/members?${params}`);
   const dietitians = useApi("/admin/dietitians");
+  // Unread chat messages per member, up to date the moment one writes.
+  const { conversations } = useChatInbox();
+  const unread = Object.fromEntries((conversations ?? []).filter((c) => c.kind === "client" && c.unread).map((c) => [c.key, c.unread]));
   const available = (dietitians.data?.dietitians ?? []).filter((d) => !d.disabled);
 
   const assign = async (member, dietitianId) => {
@@ -136,14 +138,23 @@ function Members({ initialQuery }) {
       header: <input type="checkbox" aria-label="Select all on this page" checked={allOnPage} onChange={toggleAll} disabled={pageIds.length === 0} className="h-4 w-4 accent-brand" />,
       cell: (m) => <input type="checkbox" aria-label={`Select ${m.name || m.email}`} checked={selected.has(m.id)} onChange={() => toggleOne(m.id)} className="h-4 w-4 accent-brand" />,
     },
-    { key: "member", header: "Member", cell: (m) => <PersonCell name={m.name} email={m.email} image={m.image} href={hrefOf(m)} /> },
     {
-      key: "profile", header: "Profile", nowrap: true,
+      key: "member", header: "Member",
+      cell: (m) => (
+        <div className="flex items-center gap-3">
+          <PersonCell name={m.name} email={m.email} image={m.image} href={hrefOf(m)} />
+          {unread[m.id] ? (
+            <Link href={`/messages?with=${encodeURIComponent(m.id)}`} className="shrink-0 rounded-full bg-brand px-2.5 py-0.5 text-[11px] font-bold text-ink hover:bg-brand-dark">{unread[m.id] > 99 ? "99+" : unread[m.id]} new</Link>
+          ) : null}
+        </div>
+      ),
+    },
+    {
+      key: "goal", header: "Goal", nowrap: true,
       cell: (m) => (!m.setupDone ? <Badge tone="warn">Not set up</Badge> : m.sharing ? <TwoLine main={GOAL_LABEL[m.goal]} note={`${fmtKg(m.weightKg)} → ${fmtKg(m.targetWeightKg)}`} /> : <Badge tone="neutral">Not sharing</Badge>),
     },
-    { key: "week", header: "Last 7 days", nowrap: true, cell: (m) => <TwoLine main={`${m.workouts7} workout${m.workouts7 === 1 ? "" : "s"}`} note={`Seen ${timeAgo(m.lastSeenAt)}`} /> },
     {
-      key: "plan", header: "Diet plan",
+      key: "plan", header: "Diet plan, 7 days",
       cell: (m) => {
         const percent = adherencePercent(m.done7, m.planned7);
         return percent == null ? <span className="text-xs text-muted">No plan</span> : <MeterCell percent={percent} note={`${m.done7}/${m.planned7}`} tone={percent >= 70 ? "bg-good" : "bg-accent"} label="Diet plan followed" />;
@@ -174,7 +185,7 @@ function Members({ initialQuery }) {
 
   return (
     <>
-      <PageHeader title="Members" subtitle="Everyone using the app. Give each member a dietitian; it takes effect at once." />
+      <PageHeader title="Members" />
 
       {notice ? <div className="mb-4"><Alert tone={notice.tone === "good" ? "good" : "bad"}>{notice.text}</Alert></div> : null}
       {members.error ? <div className="mb-4"><Alert action={<Button variant="secondary" size="sm" onClick={members.reload}>Retry</Button>}>{messageOf(members.error)}</Alert></div> : null}
@@ -183,7 +194,7 @@ function Members({ initialQuery }) {
       {data ? (
         <ListTable
           label="Members"
-          minWidth={980}
+          minWidth={860}
           rows={data.members}
           rowKey={(m) => m.id}
           columns={columns}
@@ -196,7 +207,7 @@ function Members({ initialQuery }) {
           pagination={{ page, pages, onPage: setPage }}
           empty={{
             title: "No members found",
-            text: search ? `Nobody matches “${search}” in this view.` : filter === "unassigned" ? "Everyone has a dietitian." : "Try another filter.",
+            text: search ? `Nobody matches “${search}”.` : filter === "unassigned" ? "Everyone has a dietitian." : "Try another filter.",
             action: search || filter !== "all" ? <Button variant="secondary" size="sm" onClick={() => { setQuery(""); setFilter("all"); setPage(1); }}>Show all members</Button> : null,
           }}
         />

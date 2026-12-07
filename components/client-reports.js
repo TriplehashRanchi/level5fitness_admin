@@ -29,11 +29,10 @@ export default function ClientReports({ memberId }) {
   };
 
   return (
-    <Section id="reports" title="Progress reports" description="Day 30, 60 and 90 summaries as PDFs. Self-reported, phone-counted and report-checked numbers are kept apart.">
+    <Section id="reports" title="Reports">
       <div className="flex flex-wrap gap-3">
-        {REPORTS.map((days) => <Button key={days} variant="secondary" loading={busy === days} onClick={() => open(days)}>Day {days} summary (PDF)</Button>)}
+        {REPORTS.map((days) => <Button key={days} variant="secondary" loading={busy === days} onClick={() => open(days)}>Day {days} PDF</Button>)}
       </div>
-      <p className="mt-3 text-xs text-muted">Asking early gives a summary of the days so far.</p>
       {error ? <div className="mt-4"><Alert>{error}</Alert></div> : null}
     </Section>
   );

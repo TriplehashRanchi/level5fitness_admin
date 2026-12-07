@@ -6,8 +6,7 @@ import { usePathname } from "next/navigation";
 import { useApi } from "@/lib/use-api";
 import { useChatInbox } from "@/lib/chat-inbox";
 import { adherencePercent, GOAL_LABEL } from "@/lib/body";
-import GroupPlanDialog from "@/components/group-plan";
-import { Avatar, buttonClass, cx, Skeleton } from "@/components/ui";
+import { Avatar, cx, Skeleton } from "@/components/ui";
 
 /** Where a client stands this week, as one coloured dot: on track (70%+), behind, or no plan yet. */
 function dotOf(c) {
@@ -27,7 +26,6 @@ export default function ClientsRail() {
   const { data, error } = useApi("/dietitian/clients");
   const { conversations } = useChatInbox();
   const [query, setQuery] = useState("");
-  const [adding, setAdding] = useState(false);
   const activeId = pathname.startsWith("/clients/") ? decodeURIComponent(pathname.split("/")[2] ?? "") : null;
 
   const byId = useMemo(() => Object.fromEntries((conversations ?? []).filter((c) => c.kind === "client").map((c) => [c.key, c])), [conversations]);
@@ -44,16 +42,6 @@ export default function ClientsRail() {
           <h2 className="text-[15px] font-semibold text-white">Your clients</h2>
           {data ? <span className="rounded-full bg-brand/15 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-brand">{clients.length}</span> : null}
         </div>
-        {/* One meal or workout for this client, or for several at once: the dialog starts with the open client ticked. */}
-        <button
-          type="button"
-          onClick={() => setAdding(true)}
-          disabled={!data || clients.length === 0}
-          className={buttonClass("primary", "md", "mt-3 w-full")}
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-          Add diet or workout
-        </button>
         <label className="relative mt-3 block">
           <span className="sr-only">Search your clients</span>
           <svg className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></svg>
@@ -101,13 +89,6 @@ export default function ClientsRail() {
             })}
           </ul>
         )}
-      </div>
-
-      {adding ? <GroupPlanDialog clients={clients} initial={activeId ? [activeId] : []} onClose={() => setAdding(false)} /> : null}
-
-      <div className="flex shrink-0 flex-col gap-1.5 border-t border-line px-4 py-3">
-        <Link href={activeId ? `/plans?client=${encodeURIComponent(activeId)}` : "/plans"} className="text-xs font-semibold text-brand hover:underline">Plans for many clients, many days →</Link>
-        <Link href="/clients" className="text-xs font-semibold text-muted hover:text-white hover:underline">All clients, with filters →</Link>
       </div>
     </aside>
   );
