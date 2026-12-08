@@ -6,7 +6,7 @@ import { useApi } from "@/lib/use-api";
 import { WEEKDAYS, WEEK_ORDER } from "@/lib/dates";
 import AdminOnly from "@/components/admin-only";
 import { ListTable, TwoLine } from "@/components/table";
-import { Alert, Badge, Button, Card, CardTitle, cx, EmptyState, Field, Input, Modal, PageHeader, PageSpinner, Select, SEG_WRAP, segClass, Switch } from "@/components/ui";
+import { Alert, Badge, Button, Card, CardTitle, cx, EmptyState, Field, Input, Modal, PageSpinner, Select, Switch } from "@/components/ui";
 
 const LEVEL_LABEL = { beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced", all: "All levels" };
 const BLANK = { title: "", categorySlug: "", level: "beginner", durationMin: "30", kcalEstimate: "250", exerciseCount: "", focus: "", coach: "", icon: "dumbbell", isProgram: false, isActive: true };
@@ -41,22 +41,23 @@ function WorkoutsTab({ catalog, reload, say }) {
     { key: "title", header: "Workout", sort: (w) => w.title, cell: (w) => <TwoLine main={w.title} note={[w.focus, w.coach].filter(Boolean).join(" · ") || null} /> },
     { key: "category", header: "Category", nowrap: true, sort: (w) => w.categoryName, cell: (w) => w.categoryName },
     { key: "level", header: "Level", nowrap: true, sort: (w) => ({ beginner: 0, intermediate: 1, advanced: 2, all: 3 })[w.level], cell: (w) => LEVEL_LABEL[w.level] },
-    { key: "time", header: "Time", nowrap: true, sort: (w) => w.durationMin, cell: (w) => <TwoLine main={`${w.durationMin} min`} note={`${w.kcalEstimate} kcal`} /> },
+    { key: "time", header: "Time", nowrap: true, sort: (w) => w.durationMin, cell: (w) => <span><span className="font-medium text-fg">{w.durationMin} min</span> <span className="ml-1 text-xs text-muted">{w.kcalEstimate} kcal</span></span> },
     {
       key: "status", header: "Status", sort: (w) => (w.isActive ? 0 : 1),
       cell: (w) => (
-        <div className="flex flex-wrap gap-1">
-          {w.isActive ? <Badge tone="good">Live</Badge> : <Badge tone="neutral">Off</Badge>}
+        <span className="inline-flex items-center gap-2 whitespace-nowrap">
+          <span className={cx("h-1.5 w-1.5 rounded-full", w.isActive ? "bg-brand" : "bg-fg/25")} aria-hidden="true" />
+          {w.isActive ? "Live" : "Off"}
           {w.isProgram ? <Badge tone="brand">Program</Badge> : null}
-        </div>
+        </span>
       ),
     },
     {
       key: "actions", header: "Actions", hidden: true, align: "right",
       cell: (w) => (
-        <div className="flex justify-end gap-2">
-          <Button variant="secondary" size="sm" onClick={() => open(w)}>Edit</Button>
-          <Button variant="ghost" size="sm" className="w-24" onClick={() => toggle(w)}>{w.isActive ? "Switch off" : "Switch on"}</Button>
+        <div className="flex justify-end gap-1 whitespace-nowrap">
+          <button type="button" onClick={() => open(w)} className="rounded-md px-2.5 py-1 text-xs font-semibold text-brand transition-colors hover:bg-brand/10">Edit</button>
+          <button type="button" onClick={() => toggle(w)} className="w-20 rounded-md px-2.5 py-1 text-xs font-semibold text-muted transition-colors hover:bg-fg/8 hover:text-fg">{w.isActive ? "Switch off" : "Switch on"}</button>
         </div>
       ),
     },
@@ -117,15 +118,16 @@ function WorkoutsTab({ catalog, reload, say }) {
           columns={columns}
           defaultSort="status"
           dim={(w) => !w.isActive}
+          onOpen={open}
           search={{ value: query, onChange: setQuery, placeholder: "Search workouts" }}
           filters={{ options: [{ id: "all", label: "All", count: workouts.length }, { id: "live", label: "Live", count: liveCount }, { id: "off", label: "Off", count: workouts.length - liveCount }], value: show, onChange: setShow }}
           toolbar={
-            <Select aria-label="Category" value={category} onChange={(e) => setCategory(e.target.value)} wrapClassName="w-auto shrink-0" className="h-10 !py-0 pr-4">
+            <Select aria-label="Category" value={category} onChange={(e) => setCategory(e.target.value)} wrapClassName="w-auto shrink-0" className="h-9 !rounded-lg !px-3 !py-0 text-xs font-semibold">
               <option value="">All categories</option>
               {categories.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
             </Select>
           }
-          action={<Button onClick={() => open("new")}>+ New workout</Button>}
+          action={<Button size="sm" onClick={() => open("new")}>+ New workout</Button>}
           noun="workout"
           total={workouts.length}
           empty={{ title: "No workouts in this view", action: <Button variant="secondary" size="sm" onClick={() => { setQuery(""); setShow("all"); setCategory(""); }}>Show all workouts</Button> }}
@@ -245,11 +247,10 @@ function CategoriesTab({ catalog, reload, say }) {
   };
 
   return (
-    <Card>
-      <CardTitle>Categories</CardTitle>
-      <form onSubmit={add} className="mb-5 flex flex-wrap items-end gap-3">
-        <div className="min-w-56 flex-1"><Field label="New category"><Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Pilates" maxLength={40} /></Field></div>
-        <Button type="submit" loading={busy} className="mb-[22px]">Add</Button>
+    <>
+      <form onSubmit={add} className="mb-3 flex max-w-md items-center gap-2">
+        <Input aria-label="New category" value={name} onChange={(e) => setName(e.target.value)} placeholder="New category, e.g. Pilates" maxLength={40} />
+        <Button type="submit" size="sm" loading={busy} disabled={!name.trim()}>Add</Button>
       </form>
       <ListTable
         label="Categories"
@@ -264,7 +265,7 @@ function CategoriesTab({ catalog, reload, say }) {
         plural="categories"
         empty={{ title: "No categories yet", text: "Add the first one above." }}
       />
-    </Card>
+    </>
   );
 }
 
@@ -282,14 +283,16 @@ function Workouts() {
 
   return (
     <>
-      <PageHeader title="Workouts" subtitle="The workouts members can browse and start in the app." />
-      <div className={cx("mb-5", SEG_WRAP)} role="tablist" aria-label="Sections">
-        {TABS.map((t) => (
-          <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
-            className={segClass(tab === t.id)}>
-            {t.label}
-          </button>
-        ))}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-lg font-semibold tracking-tight text-fg">Workouts</h1>
+        <div className="inline-flex gap-0.5 rounded-lg bg-card-2 p-0.5" role="tablist" aria-label="Sections">
+          {TABS.map((t) => (
+            <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => { setTab(t.id); setNotice(null); }}
+              className={cx("h-8 whitespace-nowrap rounded-md px-3.5 text-xs font-semibold transition-colors", tab === t.id ? "bg-brand text-ink" : "text-muted hover:text-fg")}>
+              {t.label}
+            </button>
+          ))}
+        </div>
       </div>
       {notice ? <div className="mb-4"><Alert tone={notice.tone === "good" ? "good" : "bad"}>{notice.text}</Alert></div> : null}
       {catalog.error ? <Alert>{messageOf(catalog.error)}</Alert> : null}

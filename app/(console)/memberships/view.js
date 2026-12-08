@@ -1,12 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { api, messageOf } from "@/lib/api";
 import { useApi } from "@/lib/use-api";
 import AdminOnly from "@/components/admin-only";
 import { ListTable, PersonCell } from "@/components/table";
-import { Alert, Badge, Button, Field, Input, Modal, PageHeader, PageSpinner, Select, Switch, Textarea, SEG_WRAP, segClass } from "@/components/ui";
+import { Alert, Badge, Button, Field, Input, Modal, PageSpinner, Select, Switch, Textarea, cx } from "@/components/ui";
 
 const dayText = (d) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }).format(new Date(`${d}T00:00:00`));
 const VIEWS = [
@@ -18,7 +17,7 @@ const money = (n) => (n == null ? "–" : `₹${n.toLocaleString("en-IN")}`);
 const left = (n) => (n < 0 ? `Ended ${-n} day${n === -1 ? "" : "s"} ago` : n === 0 ? "Ends today" : `${n} day${n === 1 ? "" : "s"} left`);
 
 /** Memberships ending soon, with only what a sales person may see (no health data), and whether an offer is appropriate. */
-function Renewals() {
+function Renewals({ head }) {
   const [within, setWithin] = useState("30");
   const { data, error, reload } = useApi(`/admin/renewals?within=${within}`);
   const columns = [
@@ -40,13 +39,12 @@ function Renewals() {
   ];
   return (
     <>
-      <p className="mb-4 max-w-3xl text-sm leading-6 text-muted">
-        Offers only go to people who have agreed to hear about them, are getting value from the plan, and are not unwell. Health details are never shown here. A talk about renewing starts with the member&apos;s progress, from their dietitian.
-      </p>
+      {!data ? <div className="mb-3 flex">{head}</div> : null}
       {error ? <div className="mb-4"><Alert action={<Button variant="secondary" size="sm" onClick={reload}>Retry</Button>}>{messageOf(error)}</Alert></div> : null}
       {!data && !error ? <PageSpinner /> : null}
       {data ? (
         <ListTable
+          head={head}
           label="Renewals"
           minWidth={1000}
           rows={data.renewals}
@@ -55,21 +53,21 @@ function Renewals() {
           defaultSort="ends"
           noun="membership"
           toolbar={
-            <Select value={within} onChange={(e) => setWithin(e.target.value)} aria-label="Ending within" wrapClassName="w-auto shrink-0" className="h-10 !py-0">
+            <Select value={within} onChange={(e) => setWithin(e.target.value)} aria-label="Ending within" wrapClassName="w-auto shrink-0" className="h-9 !rounded-lg !px-3 !py-0 text-xs font-semibold">
               <option value="14">Ending in 14 days</option>
               <option value="30">Ending in 30 days</option>
               <option value="60">Ending in 60 days</option>
               <option value="90">Ending in 90 days</option>
             </Select>
           }
-          empty={{ title: "No memberships ending soon", text: "Record a member's plan on their client page to see it here." }}
+          empty={{ title: "No memberships ending soon", text: "To record a plan, open a person in Members and use their Membership section." }}
         />
       ) : null}
     </>
   );
 }
 
-function AllMemberships() {
+function AllMemberships({ head }) {
   const { data, error, reload } = useApi("/admin/memberships");
   const columns = [
     { key: "member", header: "Member", sort: (r) => r.name, cell: (r) => <PersonCell name={r.name} email={r.email} href={`/clients/${encodeURIComponent(r.memberId)}`} /> },
@@ -84,9 +82,10 @@ function AllMemberships() {
   ];
   return (
     <>
+      {!data ? <div className="mb-3 flex">{head}</div> : null}
       {error ? <div className="mb-4"><Alert action={<Button variant="secondary" size="sm" onClick={reload}>Retry</Button>}>{messageOf(error)}</Alert></div> : null}
       {!data && !error ? <PageSpinner /> : null}
-      {data ? <ListTable label="Memberships" minWidth={900} rows={data.memberships} rowKey={(r) => r.id} columns={columns} defaultSort="period" noun="member" empty={{ title: "No memberships recorded yet", text: "Open a client and record their plan." }} /> : null}
+      {data ? <ListTable head={head} label="Memberships" minWidth={900} rows={data.memberships} rowKey={(r) => r.id} columns={columns} defaultSort="period" noun="member" empty={{ title: "No memberships recorded yet", text: "Open a person in Members and record their plan." }} /> : null}
     </>
   );
 }
@@ -94,7 +93,7 @@ function AllMemberships() {
 const BLANK = { name: "", description: "", durationDays: "90", priceInr: "", inclusions: "", refundTerms: "", pauseTerms: "", active: true };
 
 /** The gym's own plans. Prices are for showing only: nothing here charges anyone. */
-function Plans() {
+function Plans({ head }) {
   const { data, error, reload } = useApi("/admin/plans");
   const [editing, setEditing] = useState(null); // { id?, ...fields }
   const [busy, setBusy] = useState(false);
@@ -128,11 +127,12 @@ function Plans() {
   ];
   return (
     <>
-      <p className="mb-4 max-w-3xl text-sm leading-6 text-muted">Write each plan with what it includes and its refund and pause terms. Members see these in their app. Prices are only for showing: the app does not take payments yet. Retiring a plan keeps it on the memberships that already use it.</p>
+      {!data ? <div className="mb-3 flex">{head}</div> : null}
       {error ? <div className="mb-4"><Alert>{messageOf(error)}</Alert></div> : null}
       {!data && !error ? <PageSpinner /> : null}
       {data ? (
         <ListTable
+          head={head}
           label="Plans"
           minWidth={620}
           rows={data.plans}
@@ -141,8 +141,8 @@ function Plans() {
           defaultSort="name"
           onOpen={open}
           noun="plan"
-          action={<Button onClick={() => open(null)}>+ New plan</Button>}
-          empty={{ title: "No plans yet", text: "Add the plans your gym sells, then record them on members.", action: <Button onClick={() => open(null)}>+ New plan</Button> }}
+          action={<Button size="sm" onClick={() => open(null)}><span aria-hidden="true" className="text-base leading-none">+</span> New plan</Button>}
+          empty={{ title: "No plans yet", text: "Add the plans your gym sells, then record them on members." }}
         />
       ) : null}
       <Modal
@@ -157,13 +157,19 @@ function Plans() {
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="sm:col-span-3"><Field label="Name"><Input value={editing.name} maxLength={60} onChange={(e) => set({ name: e.target.value })} /></Field></div>
               <Field label="Length in days"><Input inputMode="numeric" value={editing.durationDays} onChange={(e) => set({ durationDays: e.target.value })} /></Field>
-              <Field label="Price in rupees" hint="Shown only, optional"><Input inputMode="numeric" value={editing.priceInr} onChange={(e) => set({ priceInr: e.target.value })} /></Field>
+              <Field label="Price in rupees" hint="Shown only, the app takes no payments"><Input inputMode="numeric" value={editing.priceInr} onChange={(e) => set({ priceInr: e.target.value })} /></Field>
             </div>
             <Field label="One line about it"><Input value={editing.description} maxLength={300} onChange={(e) => set({ description: e.target.value })} /></Field>
             <Field label="What it includes" hint="Plain words the member will read"><Textarea value={editing.inclusions} maxLength={600} onChange={(e) => set({ inclusions: e.target.value })} /></Field>
             <Field label="Refund terms"><Textarea value={editing.refundTerms} maxLength={400} onChange={(e) => set({ refundTerms: e.target.value })} /></Field>
             <Field label="If the member is unwell or injured" hint="Health pauses add their days to the end, automatically"><Textarea value={editing.pauseTerms} maxLength={400} onChange={(e) => set({ pauseTerms: e.target.value })} /></Field>
-            <Switch checked={editing.active} onChange={(v) => set({ active: v })} label="On sale (new memberships can use it)" />
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p className="text-sm font-medium text-fg">On sale</p>
+                <p className="text-xs text-muted">New memberships can use this plan. Switching it off keeps it for people already on it.</p>
+              </div>
+              <Switch checked={editing.active} onChange={(v) => set({ active: v })} label="On sale" />
+            </div>
             {problem ? <Alert>{problem}</Alert> : null}
           </div>
         ) : null}
@@ -174,18 +180,27 @@ function Plans() {
 
 function Memberships() {
   const [view, setView] = useState("renewals");
-  return (
-    <>
-      <PageHeader title="Memberships" subtitle="Who is on which plan, until when, and who is coming up for renewal." />
-      <div className={`mb-5 ${SEG_WRAP}`} role="tablist" aria-label="Memberships views">
+  // Title and tabs share the list's own top line, next to that list's controls.
+  const head = (
+    <div className="mr-auto flex flex-wrap items-center gap-3">
+      <h1 className="text-lg font-semibold tracking-tight text-fg">Memberships</h1>
+      <div className="inline-flex gap-0.5 rounded-lg bg-card-2 p-0.5" role="tablist" aria-label="Memberships views">
         {VIEWS.map((v) => (
-          <button key={v.id} type="button" role="tab" aria-selected={view === v.id} onClick={() => setView(v.id)} className={segClass(view === v.id)}>{v.label}</button>
+          <button
+            key={v.id}
+            type="button"
+            role="tab"
+            aria-selected={view === v.id}
+            onClick={() => setView(v.id)}
+            className={cx("h-8 whitespace-nowrap rounded-md px-3.5 text-xs font-semibold transition-colors", view === v.id ? "bg-brand text-ink" : "text-muted hover:text-fg")}
+          >
+            {v.label}
+          </button>
         ))}
       </div>
-      {view === "renewals" ? <Renewals /> : view === "all" ? <AllMemberships /> : <Plans />}
-      <p className="mt-6 text-xs text-muted">To record a plan for a member, open them in <Link href="/clients" className="text-brand hover:underline">Clients</Link> and use their Membership section.</p>
-    </>
+    </div>
   );
+  return view === "renewals" ? <Renewals head={head} /> : view === "all" ? <AllMemberships head={head} /> : <Plans head={head} />;
 }
 
 export default function MembershipsPage() {

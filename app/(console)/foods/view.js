@@ -5,7 +5,7 @@ import { api, messageOf } from "@/lib/api";
 import { useApi } from "@/lib/use-api";
 import AdminOnly from "@/components/admin-only";
 import { ListTable } from "@/components/table";
-import { Alert, Badge, Button, Field, Input, Modal, PageHeader, PageSpinner, Select, Switch, Textarea } from "@/components/ui";
+import { Alert, Badge, Button, Field, Input, Modal, PageSpinner, Select, Switch, Textarea } from "@/components/ui";
 
 const LANGS = [["en", "English"], ["ml", "Malayalam"], ["ta", "Tamil"], ["kn", "Kannada"], ["te", "Telugu"]];
 const nice = (s) => s.replace(/_/g, " ");
@@ -68,17 +68,21 @@ function Foods() {
     { key: "category", header: "Kind", nowrap: true, sort: (f) => f.category, cell: (f) => <span className="capitalize text-fg-3">{nice(f.category)}</span> },
     { key: "diet", header: "Diet", nowrap: true, sort: (f) => f.diet, cell: (f) => <Badge tone={f.diet === "veg" ? "good" : f.diet === "egg" ? "warn" : "bad"}>{nice(f.diet)}</Badge> },
     { key: "range", header: "Per portion", nowrap: true, sort: (f) => f.portions[0].kcal[0], cell: (f) => <span className="tabular-nums text-fg-2">{f.portions[0].kcal[0]}–{f.portions[0].kcal[1]} kcal</span> },
-    { key: "status", header: "Status", nowrap: true, cell: (f) => (f.active ? <Badge tone="good">Offered</Badge> : <Badge tone="neutral">Hidden</Badge>) },
+    { key: "status", header: "Status", nowrap: true, cell: (f) => (
+      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-fg-2">
+        <span className={`h-1.5 w-1.5 rounded-full ${f.active ? "bg-brand" : "bg-muted"}`} />
+        {f.active ? "Offered" : "Hidden"}
+      </span>
+    ) },
   ];
 
   return (
     <>
-      <PageHeader title="Food library" />
       {error ? <div className="mb-4"><Alert action={<Button variant="secondary" size="sm" onClick={reload}>Retry</Button>}>{messageOf(error)}</Alert></div> : null}
       {!data && !error ? <PageSpinner /> : null}
       {data ? (
         <ListTable
-          label="Foods" minWidth={760} rows={rows} rowKey={(f) => f.id} columns={columns} defaultSort="name" noun="food" total={data.foods.length}
+          title="Food library" label="Foods" minWidth={700} rows={rows} rowKey={(f) => f.id} columns={columns} defaultSort="name" noun="food" total={data.foods.length}
           search={{ value: query, onChange: setQuery, placeholder: "Search in any language", label: "Search foods" }}
           filters={{ options: [{ id: "all", label: "All", count: counts.all }, { id: "on", label: "Offered", count: counts.on }, { id: "off", label: "Hidden", count: counts.off }], value: show, onChange: setShow, label: "Filter foods" }}
           onOpen={(f) => { setProblem(null); setEditing(toForm(f)); }}

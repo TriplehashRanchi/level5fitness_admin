@@ -79,10 +79,10 @@ export function CardTitle({ children, action }) {
 
 export function PageHeader({ title, subtitle, actions }) {
   return (
-    <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-fg sm:text-3xl">{title}</h1>
-        {subtitle ? <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">{subtitle}</p> : null}
+        <h1 className="text-xl font-semibold tracking-tight text-fg">{title}</h1>
+        {subtitle ? <p className="mt-1 max-w-2xl text-sm leading-6 text-muted">{subtitle}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </div>
@@ -286,7 +286,7 @@ export function Select({ className, wrapClassName, children, value, onChange, di
 export const Textarea = ({ className, ...rest }) => <textarea className={cx(CONTROL, "min-h-20 !rounded-2xl", className)} {...rest} />;
 
 /** An on/off switch. `label` is read out; nothing is shown next to it. */
-export function Switch({ checked, onChange, label, disabled }) {
+export function Switch({ checked, onChange, label, disabled, small = false }) {
   return (
     <button
       type="button"
@@ -295,9 +295,9 @@ export function Switch({ checked, onChange, label, disabled }) {
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className={cx("relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-40", checked ? "bg-brand" : "bg-card-3")}
+      className={cx("relative shrink-0 rounded-full transition-colors disabled:opacity-40", small ? "h-5 w-9" : "h-6 w-11", checked ? "bg-brand" : "bg-card-3")}
     >
-      <span className={cx("absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all", checked ? "left-[22px]" : "left-0.5")} />
+      <span className={cx("absolute top-0.5 rounded-full bg-white shadow transition-all", small ? "h-4 w-4" : "h-5 w-5", checked ? (small ? "left-[18px]" : "left-[22px]") : "left-0.5")} />
     </button>
   );
 }
@@ -310,7 +310,7 @@ export function Modal(props) {
 }
 
 /** A small box in the middle of the screen, for a yes / no question. */
-function Popup({ open, onClose, title, children, footer }) {
+export function Popup({ open, onClose, title, children, footer }) {
   const ref = useRef(null);
 
   useEffect(() => {
@@ -333,7 +333,7 @@ function Popup({ open, onClose, title, children, footer }) {
         <div className="max-h-[85vh] overflow-y-auto p-6">
           <h2 className="text-lg font-black text-fg">{title}</h2>
           <div className="mt-4">{children}</div>
-          {footer ? <div className="mt-6 flex justify-end gap-3">{footer}</div> : null}
+          {footer ? <div className="mt-6 flex flex-wrap justify-end gap-3">{footer}</div> : null}
         </div>
       ) : null}
     </dialog>

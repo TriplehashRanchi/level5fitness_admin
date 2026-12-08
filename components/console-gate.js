@@ -12,7 +12,6 @@ import { Alert, Avatar, Badge, Button, buttonClass, cx, PageSpinner } from "@/co
 // The menu, in the groups it is shown in.
 const NAV = [
   { href: "/dashboard", label: "Dashboard", group: "Overview", roles: ["admin", "dietitian"], icon: "M3 12l9-9 9 9M5 10v10h14V10" },
-  { href: "/metrics", label: "Metrics", group: "Overview", roles: ["admin"], icon: "M4 20V10M10 20V4M16 20v-7M22 20H2" },
   { href: "/messages", label: "Messages", group: "Overview", roles: ["admin", "dietitian"], unread: true, icon: "M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" },
   { href: "/clients", label: "Clients", group: "People", roles: ["dietitian"], icon: "M16 11a4 4 0 1 0-8 0M4 21a8 8 0 0 1 16 0" },
   { href: "/plans", label: "Plans", group: "People", roles: ["dietitian"], icon: "M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-3M9 2h6v4H9zM7 11l2 2 4-4M7 17h10" },
@@ -277,7 +276,7 @@ function Shell({ staff, children }) {
 
         <div>
           {/* The dashboard sits close to the sidebar. */}
-          <main id="console-main" className={cx("min-w-0", bleed ? "" : "px-4 py-6 sm:px-8 sm:py-8 lg:px-10", pathname === "/dashboard" && "sm:pl-4 lg:pl-4")}>
+          <main id="console-main" className={cx("min-w-0", bleed ? "" : "px-4 py-4 sm:px-8 lg:px-10", pathname === "/dashboard" && "sm:pl-4 lg:pl-4")}>
             {bleed ? children : <div className={cx(pathname === "/dashboard" ? "" : "mx-auto", ["/dashboard", "/plans"].includes(pathname) ? "max-w-[1560px]" : "max-w-6xl has-[[data-list]]:max-w-none")}>{children}</div>}
           </main>
         </div>

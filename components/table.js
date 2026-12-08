@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Avatar, Button, cx, SEG_WRAP, segClass } from "@/components/ui";
+import { Avatar, cx } from "@/components/ui";
 
 // One table for every list in the console: the same frame, header, row height, hover, sorting,
 // search box, filter pills and page buttons, so each page works the same way.
@@ -20,23 +20,23 @@ const EDGE_CELLS =
  * (it scrolls sideways on a narrow screen), and an optional footer (count, page buttons).
  * `data-list` tells the page to give it the full width.
  */
-export function DataTable({ label, minWidth = 720, toolbar, footer, children }) {
+export function DataTable({ label, minWidth = 720, toolbar, footer, titled, children }) {
   return (
-    <div data-list className={cx("border-y border-line", BLEED)}>
-      {toolbar ? <div className={cx("flex flex-wrap items-center gap-3 border-b border-line py-4", GUTTER)}>{toolbar}</div> : null}
+    <div data-list={titled ? "titled" : ""} className={cx("border-line", footer ? "border-t" : "border-y", BLEED)}>
+      {toolbar ? <div className={cx("flex flex-wrap items-center gap-2.5 border-b border-line py-2.5", GUTTER)}>{toolbar}</div> : null}
       <div className="@container overflow-x-auto">
         <table aria-label={label} className={cx("w-full border-collapse text-left text-sm", EDGE_CELLS)} style={{ minWidth }}>
           {children}
         </table>
       </div>
-      {footer ? <div className={cx("flex flex-wrap items-center justify-between gap-3 border-t border-line py-3.5 text-xs text-muted", GUTTER)}>{footer}</div> : null}
+      {footer ? <div className={cx("flex flex-wrap items-center justify-between gap-3 border-t border-line py-2.5 text-xs text-muted", GUTTER)}>{footer}</div> : null}
     </div>
   );
 }
 
 export function THead({ children }) {
   return (
-    <thead className="border-b border-line text-xs text-muted">
+    <thead className="border-b border-line bg-card-2/60 text-[11px] uppercase tracking-wide text-muted">
       <tr>{children}</tr>
     </thead>
   );
@@ -50,18 +50,18 @@ export function Th({ children, align = "left", sort, label, className }) {
   const side = align === "right" ? "text-right" : align === "center" ? "text-center" : "text-left";
   if (!sort) {
     return (
-      <th scope="col" className={cx("whitespace-nowrap px-5 py-3.5 font-medium", side, className)}>
+      <th scope="col" className={cx("whitespace-nowrap px-4 py-2 font-semibold", side, className)}>
         {label ? <span className="sr-only">{label}</span> : children}
       </th>
     );
   }
   return (
-    <th scope="col" aria-sort={sort.active ? (sort.dir === "asc" ? "ascending" : "descending") : "none"} className={cx("whitespace-nowrap px-5 py-3.5 font-medium", side, className)}>
+    <th scope="col" aria-sort={sort.active ? (sort.dir === "asc" ? "ascending" : "descending") : "none"} className={cx("whitespace-nowrap px-4 py-2 font-semibold", side, className)}>
       <button
         type="button"
         onClick={sort.toggle}
         title={`Sort by ${typeof children === "string" ? children.toLowerCase() : "this column"}`}
-        className={cx("inline-flex items-center gap-1.5 font-medium transition-colors hover:text-fg", sort.active && "text-fg", align === "right" && "flex-row-reverse")}
+        className={cx("inline-flex items-center gap-1.5 font-semibold uppercase tracking-wide transition-colors hover:text-fg", sort.active && "text-fg", align === "right" && "flex-row-reverse")}
       >
         {children}
         <svg width="10" height="12" viewBox="0 0 10 12" fill="currentColor" aria-hidden="true">
@@ -74,7 +74,7 @@ export function Th({ children, align = "left", sort, label, className }) {
 }
 
 export function TBody({ children }) {
-  return <tbody className="divide-y divide-line">{children}</tbody>;
+  return <tbody>{children}</tbody>;
 }
 
 /** A row. With `onOpen` the whole row is clickable (clicks on links, buttons and fields inside still do their own thing). */
@@ -91,7 +91,7 @@ export function Tr({ selected, dim, onOpen, children }) {
 
 export function Td({ align = "left", muted, nowrap, className, children }) {
   return (
-    <td className={cx("px-5 py-4 align-middle", align === "right" ? "text-right" : align === "center" ? "text-center" : "", muted ? "text-muted" : "text-fg-2", nowrap && "whitespace-nowrap", className)}>
+    <td className={cx("px-4 py-2.5 align-middle", align === "right" ? "text-right" : align === "center" ? "text-center" : "", muted ? "text-muted" : "text-fg-2", nowrap && "whitespace-nowrap", className)}>
       {children}
     </td>
   );
@@ -115,7 +115,7 @@ export function PersonCell({ name, email, image, sub, href }) {
   const title = name || email;
   return (
     <div className="flex items-center gap-3">
-      <Avatar name={title} image={image} size={36} />
+      <Avatar name={title} image={image} size={32} />
       <div className="min-w-0">
         {href ? (
           <Link href={href} className="block max-w-64 truncate font-semibold text-fg hover:text-brand hover:underline">{title}</Link>
@@ -161,8 +161,8 @@ export function MeterCell({ percent, text, note, tone = "bg-brand", label }) {
 
 export function SearchBox({ value, onChange, placeholder = "Search", label, className }) {
   return (
-    <div className={cx("relative w-full sm:w-72", className)}>
-      <svg className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <div className={cx("relative w-full sm:w-64", className)}>
+      <svg className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M21 21l-4.3-4.3M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z" />
       </svg>
       <input
@@ -171,7 +171,7 @@ export function SearchBox({ value, onChange, placeholder = "Search", label, clas
         placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-10 w-full rounded-full border border-fg/10 bg-gradient-to-b from-[#ffffff] to-[#fbfdfc] pl-11 pr-10 text-sm text-fg placeholder:text-fg-4 shadow-[0_1px_2px_rgba(16,40,26,0.04)] transition-colors hover:border-fg/20 focus:border-brand/70 focus:shadow-[0_0_0_3px_rgba(21,128,61,0.15)] [&::-webkit-search-cancel-button]:hidden"
+        className="h-9 w-full rounded-lg border border-transparent bg-card-2 pl-9 pr-9 text-sm text-fg placeholder:text-fg-4 transition-colors hover:border-fg/15 focus:border-brand/70 focus:bg-card focus:shadow-[0_0_0_3px_rgba(21,128,61,0.15)] [&::-webkit-search-cancel-button]:hidden"
       />
       {value ? (
         <button type="button" onClick={() => onChange("")} aria-label="Clear search" className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-muted hover:bg-fg/10 hover:text-fg">
@@ -185,14 +185,14 @@ export function SearchBox({ value, onChange, placeholder = "Search", label, clas
 /** Filter pills. Each option: { id, label, count? }. */
 export function Pills({ options, value, onChange, label = "Filter" }) {
   return (
-    <div className={cx("no-scrollbar overflow-x-auto", SEG_WRAP)} role="group" aria-label={label}>
+    <div className="no-scrollbar inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-lg bg-card-2 p-0.5" role="group" aria-label={label}>
       {options.map((o) => (
         <button
           key={o.id}
           type="button"
           aria-pressed={value === o.id}
           onClick={() => onChange(o.id)}
-          className={segClass(value === o.id)}
+          className={cx("h-8 shrink-0 whitespace-nowrap rounded-md px-3 text-xs font-semibold transition-colors", value === o.id ? "bg-card text-brand shadow-[0_1px_3px_rgba(16,40,26,0.12)]" : "text-muted hover:text-fg")}
         >
           {o.label}
           {o.count != null ? <span className="ml-1.5 tabular-nums opacity-70">{o.count}</span> : null}
@@ -211,12 +211,21 @@ export function Count({ n, of, noun, plural = `${noun}s` }) {
 
 export function Pagination({ page, pages, onPage }) {
   if (pages <= 1) return null;
+  // The first, the last, and the pages next to this one; gaps shown as "…".
+  const shown = [...new Set([1, page - 1, page, page + 1, pages])].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
+  const button = "flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-xs font-semibold tabular-nums transition-colors disabled:opacity-40";
+  const plain = "text-fg-3 enabled:hover:bg-fg/8 enabled:hover:text-fg";
   return (
-    <div className="flex items-center gap-2">
-      <Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => onPage(page - 1)}>Previous</Button>
-      <span className="tabular-nums">Page {page} of {pages}</span>
-      <Button variant="secondary" size="sm" disabled={page >= pages} onClick={() => onPage(page + 1)}>Next</Button>
-    </div>
+    <nav className="flex items-center gap-1" aria-label="Pages">
+      <button type="button" className={cx(button, plain)} disabled={page <= 1} onClick={() => onPage(page - 1)}>Prev</button>
+      {shown.map((n, i) => (
+        <span key={n} className="flex items-center gap-1">
+          {i && n - shown[i - 1] > 1 ? <span aria-hidden="true">…</span> : null}
+          <button type="button" aria-current={n === page ? "page" : undefined} className={cx(button, n === page ? "bg-brand text-ink" : plain)} onClick={() => onPage(n)}>{n}</button>
+        </span>
+      ))}
+      <button type="button" className={cx(button, plain)} disabled={page >= pages} onClick={() => onPage(page + 1)}>Next</button>
+    </nav>
   );
 }
 
@@ -264,6 +273,7 @@ export function useSort(rows, columns, initialKey, initialDir = "asc") {
  *             `header` is the heading (text, or a node such as a checkbox); with `hidden: true` it is
  *             only read out (for a column of buttons). A column with `sort` sorts when its heading is clicked.
  *   defaultSort  the key of the column to sort by at first ("-key" for descending)
+ *   title     the page's name at the left of the toolbar (instead of a PageHeader); search and filters move right
  *   search    { value, onChange, placeholder, label }
  *   filters   { options: [{ id, label, count? }], value, onChange, label }
  *   toolbar   anything else for the toolbar (a select, a note); `action` sits at its right end
@@ -275,27 +285,30 @@ export function useSort(rows, columns, initialKey, initialDir = "asc") {
  */
 export function ListTable({
   label, minWidth, rows, rowKey, columns, defaultSort,
-  search, filters, toolbar, action,
+  title, head, search, filters, toolbar, action,
   noun, plural, total, count, pagination, footer,
   empty, onOpen, selected, dim, busy = false,
 }) {
   const readers = useMemo(() => Object.fromEntries(columns.filter((c) => c.sort).map((c) => [c.key, c.sort])), [columns]);
   const descending = typeof defaultSort === "string" && defaultSort.startsWith("-");
   const { sorted, column } = useSort(rows, readers, descending ? defaultSort.slice(1) : defaultSort, descending ? "desc" : "asc");
-  const hasToolbar = search || filters || toolbar || action || busy;
+  const hasToolbar = head || title || search || filters || toolbar || action || busy;
 
   return (
     <DataTable
       label={label}
       minWidth={minWidth}
+      titled={!!(title || head)}
       toolbar={
         hasToolbar ? (
           <>
+            {head}
+            {title ? <h1 className="mr-auto text-lg font-semibold tracking-tight text-fg">{title}</h1> : null}
             {search ? <SearchBox value={search.value} onChange={search.onChange} placeholder={search.placeholder} label={search.label} /> : null}
             {filters ? <Pills options={filters.options} value={filters.value} onChange={filters.onChange} label={filters.label} /> : null}
             {toolbar}
             {busy ? <span className="text-xs text-muted" role="status">Loading…</span> : null}
-            {action ? <div className="ml-auto flex items-center gap-2">{action}</div> : null}
+            {action ? <div className={cx("flex items-center gap-2", !title && !head && "ml-auto")}>{action}</div> : null}
           </>
         ) : null
       }

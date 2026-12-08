@@ -8,15 +8,15 @@ import { messageOf } from "@/lib/api";
 import { useApi } from "@/lib/use-api";
 import { useChatInbox } from "@/lib/chat-inbox";
 import { adherencePercent, fmtKg, GOAL_LABEL } from "@/lib/body";
-import { Chevron, ListTable, MeterCell, PersonCell, TwoLine } from "@/components/table";
+import { Chevron, ListTable, MeterCell, PersonCell } from "@/components/table";
 import { Alert, Badge, Button, EmptyState, PageHeader, PageSpinner } from "@/components/ui";
 
 /** Where a client stands this week: no plan, on track (70%+), or behind. */
 function statusOf(c) {
   const percent = adherencePercent(c.done7, c.planned7);
-  if (percent == null) return { key: "noplan", percent, label: "No plan", tone: "warn", bar: "bg-fg/20" };
-  if (percent >= 70) return { key: "good", percent, label: "On track", tone: "good", bar: "bg-good" };
-  return { key: "behind", percent, label: "Falling behind", tone: "bad", bar: "bg-accent" };
+  if (percent == null) return { key: "noplan", percent, label: "No plan", dot: "bg-fg/30", bar: "bg-fg/20" };
+  if (percent >= 70) return { key: "good", percent, label: "On track", dot: "bg-good", bar: "bg-good" };
+  return { key: "behind", percent, label: "Falling behind", dot: "bg-accent", bar: "bg-accent" };
 }
 
 const FILTERS = [
@@ -77,16 +77,24 @@ export default function ClientsPage() {
     {
       key: "status", header: "Status", sort: (c) => ({ noplan: 0, behind: 1, good: 2 })[c._s.key],
       cell: (c) => (
-        <div className="flex flex-wrap gap-1.5">
-          <Badge tone={c._s.tone}>{c._s.label}</Badge>
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+          <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-medium text-fg-2">
+            <span className={`h-1.5 w-1.5 rounded-full ${c._s.dot}`} />
+            {c._s.label}
+          </span>
           {c.pauseStatus ? <Badge tone="warn">{c.pauseStatus === "restart_requested" ? "Ready to restart" : "Paused"}</Badge> : null}
           {c.needsReview ? <Badge tone="warn">Review health</Badge> : null}
         </div>
       ),
     },
     { key: "plan", header: "Plan, last 7 days", sort: (c) => c._s.percent, cell: (c) => <MeterCell percent={c._s.percent} note={c._s.percent == null ? null : `${c.done7}/${c.planned7}`} tone={c._s.bar} label="Plan completion" /> },
-    { key: "goal", header: "Goal", nowrap: true, sort: (c) => GOAL_LABEL[c.goal], cell: (c) => GOAL_LABEL[c.goal] ?? <span className="text-muted">–</span> },
-    { key: "weight", header: "Weight", nowrap: true, sort: (c) => c.weightKg, cell: (c) => <TwoLine main={fmtKg(c.weightKg)} note={`Target ${fmtKg(c.targetWeightKg)}`} /> },
+    { key: "goal", header: "Goal", nowrap: true, className: "hidden @3xl:table-cell", sort: (c) => GOAL_LABEL[c.goal], cell: (c) => GOAL_LABEL[c.goal] ?? <span className="text-muted">–</span> },
+    { key: "weight", header: "Weight → target", nowrap: true, sort: (c) => c.weightKg, cell: (c) => (
+      <span className="tabular-nums">
+        <span className="font-medium text-fg">{fmtKg(c.weightKg)}</span>
+        {c.targetWeightKg ? <span className="text-xs text-muted"> → {fmtKg(c.targetWeightKg)}</span> : null}
+      </span>
+    ) },
     ...(isAdmin ? [{ key: "dietitian", header: "Dietitian", nowrap: true, sort: (c) => c.dietitianName, cell: (c) => c.dietitianName || <span className="text-muted">–</span> }] : []),
     { key: "open", header: "Open", hidden: true, align: "right", cell: () => <span className="inline-flex text-muted"><Chevron /></span> },
   ];
@@ -94,9 +102,8 @@ export default function ClientsPage() {
   if (isAdmin) return <PageSpinner />;
   return (
     <>
-      <PageHeader
-        title="Clients"
-      />
+      {/* The list carries the title on its own top line; this one is only for when there is no list. */}
+      {list && (clients.length > 0 || search) ? null : <PageHeader title="Clients" />}
 
       {error ? <div className="mb-5"><Alert action={<Button variant="secondary" size="sm" onClick={reload}>Retry</Button>}>{messageOf(error)}</Alert></div> : null}
 
@@ -108,8 +115,9 @@ export default function ClientsPage() {
       ) : null}
       {list && (clients.length > 0 || search) ? (
         <ListTable
+          title="Clients"
           label="Clients"
-          minWidth={isAdmin ? 1100 : 940}
+          minWidth={700}
           rows={shown}
           rowKey={(c) => c.id}
           columns={columns}

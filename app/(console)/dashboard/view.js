@@ -297,12 +297,47 @@ const GOAL_COLORS = { lose: BRAND, maintain: SKY, gain: AMBER };
 const GOAL_NAMES = { lose: "Lose weight", maintain: "Stay at weight", gain: "Gain weight" };
 
 /** What members want to do, as one ring in three shades: who is losing, keeping or gaining weight. */
+const MIX = [
+  { title: "Where they train", of: (r) => (r.gym === true ? "gym" : r.gym === false ? "home" : "none"), parts: [["gym", "Gym", "#15803d"], ["home", "Home", "#0369a1"], ["none", "Not answered", "#c9d3cd"]] },
+  { title: "Food", of: (r) => r.diet, parts: [["vegetarian", "Veg", "#15803d"], ["non_vegetarian", "Non-veg", "#b45309"], ["eggetarian", "Egg", "#d9a406"], ["vegan", "Vegan", "#0369a1"]] },
+  { title: "Members", of: (r) => r.sex, parts: [["male", "Men", "#0369a1"], ["female", "Women", "#a21caf"], ["other", "Other", "#c9d3cd"]] },
+];
+
+/** Under the goals: the same members split three more ways, each as one bar with its counts. */
+function ProfileMix({ rows }) {
+  return (
+    <div className="space-y-4 border-t border-line pt-5">
+      {MIX.map(({ title, of, parts }) => {
+        const counted = parts.map(([key, label, color]) => ({ key, label, color, n: rows.reduce((sum, r) => sum + (of(r) === key ? r.n : 0), 0) })).filter((p) => p.n);
+        return (
+          <div key={title}>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-xs">
+              <span className="font-semibold text-fg-2">{title}</span>
+              <span className="flex flex-wrap gap-x-3 text-muted">
+                {counted.map((p) => (
+                  <span key={p.key} className="flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full" style={{ background: p.color }} aria-hidden="true" />
+                    {p.label} <span className="font-semibold tabular-nums text-fg">{p.n}</span>
+                  </span>
+                ))}
+              </span>
+            </div>
+            <div className="mt-2 flex h-2 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
+              {counted.map((p) => <span key={p.key} className="grow-x" style={{ flexGrow: p.n, flexBasis: 0, background: p.color }} />)}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 function GoalDonut({ goals }) {
   const total = goals.reduce((sum, g) => sum + g.n, 0);
   const order = ["lose", "maintain", "gain"].map((k) => ({ key: k, n: goals.find((g) => g.goal === k)?.n ?? 0 }));
   let used = 0;
   return (
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+    <div className="flex w-full flex-wrap items-center gap-x-6 gap-y-4">
       <div className="relative h-36 w-36 shrink-0" role="img" aria-label={order.map((g) => `${GOAL_NAMES[g.key]}: ${g.n}`).join(", ")}>
         <svg viewBox="0 0 100 100" className="-rotate-90">
           <circle cx="50" cy="50" r="38" fill="none" stroke="rgba(16,40,26,0.07)" strokeWidth="12" />
@@ -416,8 +451,8 @@ function TaskRow({ href, tone, icon, title, detail }) {
           <Icon name={icon} size={14} />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-semibold text-fg">{title}</span>
-          <span className="block truncate text-xs text-muted">{detail}</span>
+          <span className="block text-sm font-semibold text-fg">{title}</span>
+          <span className="block text-xs leading-5 text-muted">{detail}</span>
         </span>
         <Icon name="arrow" size={15} className="shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-brand" />
       </Link>
@@ -502,8 +537,8 @@ function AdminDashboard() {
             <Stat icon="shield" label="Awaiting a dietitian" value={o.unassignedClients} note={`${o.dietitians} active dietitian${o.dietitians === 1 ? "" : "s"}`} tone={o.unassignedClients ? "warn" : undefined} />
           </div>
 
-          <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-[1.5fr_1fr_0.85fr]">
-            <Panel aria-labelledby="growth-title" className="lg:col-span-2 xl:col-span-1">
+          <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+            <Panel aria-labelledby="growth-title">
               <PanelTitle
                 id="growth-title"
                 icon="members"
@@ -519,6 +554,7 @@ function AdminDashboard() {
               <div className="flex flex-1 items-center">
                 {data.goals?.length ? <GoalDonut goals={data.goals} /> : <Nothing>Goals appear once members finish setting up their profile.</Nothing>}
               </div>
+              {data.mix?.length ? <ProfileMix rows={data.mix} /> : null}
             </Panel>
           </div>
 
@@ -542,7 +578,7 @@ function AdminDashboard() {
             </Panel>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             <Panel aria-labelledby="load-title">
               <PanelTitle id="load-title" icon="shield" action={<ViewAll href="/dietitians">Manage</ViewAll>}>Dietitian workload</PanelTitle>
               {data.dietitianLoad?.length ? <DietitianLoad rows={data.dietitianLoad} /> : <Nothing>No dietitians yet. Invite the first one from Dietitians.</Nothing>}
@@ -555,7 +591,7 @@ function AdminDashboard() {
               {tasks.length === 0 ? <Nothing>Nothing is waiting for you. Assignments, invitations and messages are all up to date.</Nothing> : <ul className="space-y-2.5">{tasks.map((t) => <TaskRow key={t.title} {...t} />)}</ul>}
             </Panel>
 
-            <Panel aria-labelledby="recent-title">
+            <Panel aria-labelledby="recent-title" className="md:col-span-2 xl:col-span-1">
               <PanelTitle id="recent-title" icon="members" action={<ViewAll href="/members" />}>Recent members</PanelTitle>
               {recent.length === 0 ? <Nothing>Nobody has joined yet.</Nothing> : (
                 <ul className="space-y-2.5">

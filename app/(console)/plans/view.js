@@ -9,7 +9,7 @@ import { useAuth } from "@/lib/auth";
 import WorkoutPicker from "@/components/workout-picker";
 import { foodItem } from "@/components/food-helper";
 import { ListTable } from "@/components/table";
-import { Alert, Button, ConfirmDialog, cx, EmptyState, Field, Input, PageHeader, PageSpinner, Switch, Textarea } from "@/components/ui";
+import { Alert, Button, ConfirmDialog, cx, EmptyState, Field, Input, Modal, PageHeader, PageSpinner, Switch, Textarea } from "@/components/ui";
 
 /** Meals a dietitian writes again and again: used only when the food library is empty. */
 const IDEAS = [
@@ -28,24 +28,24 @@ const freshWork = () => ({ title: "", durationMin: "45", kcal: "300", instructio
 /** A titled block of the form with an optional switch to leave it out. */
 function Block({ title, note, on, onToggle, children }) {
   return (
-    <section className="rounded-2xl border border-line bg-card p-5">
+    <section className="border-t border-line pt-5">
       <div className={cx("flex items-start justify-between gap-4", on !== false && "mb-4")}>
         <div className="min-w-0">
-          <h2 className="text-[15px] font-semibold text-fg">{title}</h2>
+          <h3 className="text-[15px] font-semibold text-fg">{title}</h3>
           {note ? <p className="mt-0.5 text-xs leading-5 text-muted">{note}</p> : null}
         </div>
-        {onToggle ? <Switch checked={on} onChange={onToggle} label={`Include ${title}`} /> : null}
+        {onToggle ? <Switch checked={on} onChange={onToggle} label={`Include ${title}`} small /> : null}
       </div>
       {on === false ? null : children}
     </section>
   );
 }
 
-/** One line about what is inside a saved plan. */
-const contents = (p) => [p.meals?.length ? `${p.meals.length} meal${p.meals.length === 1 ? "" : "s"}` : null, p.workout ? `Workout: ${p.workout.title}` : null].filter(Boolean).join(" · ");
-
-/** Writing a new plan: a name, the meals, and maybe a workout. Saving puts it in the list; clients are added from their own pages. */
-function NewPlan({ onCancel, onSaved }) {
+/**
+ * Writing a new plan in the right-hand panel: a name, the meals, and maybe a workout. Closing the panel keeps
+ * what is typed; Cancel and Save start afresh. Clients are added from their own pages.
+ */
+function NewPlan({ open, onClose, onDiscard, onSaved }) {
   const nextRow = useRef(5);
   const [name, setName] = useState("");
   const [mealsOn, setMealsOn] = useState(true);
@@ -121,12 +121,21 @@ function NewPlan({ onCancel, onSaved }) {
   };
 
   return (
-    <>
-      <PageHeader title="New plan" actions={<Button variant="ghost" size="sm" onClick={onCancel}>Cancel</Button>} />
-      <div className="max-w-3xl space-y-4 pb-28">
-        <section className="rounded-2xl border border-line bg-card p-5">
-          <Field label="Plan name"><Input value={name} maxLength={60} onChange={(e) => setName(e.target.value)} placeholder="e.g. Weight loss, 1500 kcal" autoFocus /></Field>
-        </section>
+    <Modal
+      open={open}
+      onClose={onClose}
+      title="New plan"
+      wide
+      footer={
+        <>
+          <p className={cx("mr-auto min-w-0 text-xs", error ? "text-accent" : "text-muted")} role="status">{error ?? problem ?? `${meals.length} meal${meals.length === 1 ? "" : "s"}${workOn ? " · workout" : ""}`}</p>
+          <Button variant="secondary" onClick={onDiscard} disabled={busy}>Cancel</Button>
+          <Button onClick={save} disabled={!!problem} loading={busy}>Save plan</Button>
+        </>
+      }
+    >
+      <div className="space-y-5">
+        <Field label="Plan name"><Input value={name} maxLength={60} onChange={(e) => setName(e.target.value)} placeholder="e.g. Weight loss, 1500 kcal" autoFocus /></Field>
 
         <Block title="Meals" on={mealsOn} onToggle={setMealsOn}>
           <ul className="divide-y divide-line">
@@ -181,25 +190,19 @@ function NewPlan({ onCancel, onSaved }) {
           </div>
         </Block>
       </div>
-
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 px-4 pb-4 sm:px-8 lg:pl-[calc(248px+2.5rem)] lg:pr-10">
-        <div className="pointer-events-auto mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 rounded-full border border-fg/10 bg-card py-2.5 pl-6 pr-2.5 shadow-2xl shadow-black/10">
-          <p className={cx("min-w-0 text-sm", problem || error ? "text-muted" : "font-semibold text-fg")} role="status">{error ?? problem ?? `${meals.length} meal${meals.length === 1 ? "" : "s"}${workOn ? " · workout" : ""}`}</p>
-          <Button onClick={save} disabled={!!problem} loading={busy}>Save plan</Button>
-        </div>
-      </div>
-    </>
+    </Modal>
   );
 }
 
 function Plans() {
   const { data, error, reload } = useApi("/dietitian/plan-templates");
   const [creating, setCreating] = useState(false);
+  const [draft, setDraft] = useState(0); // a new number empties the form
   const [toRemove, setToRemove] = useState(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState(null);
 
-  if (creating) return <NewPlan onCancel={() => setCreating(false)} onSaved={() => { setCreating(false); setNotice(null); reload(); }} />;
+  const startAfresh = () => { setCreating(false); setDraft((n) => n + 1); };
 
   const remove = async () => {
     setBusy(true);
@@ -227,16 +230,25 @@ function Plans() {
 
   return (
     <>
-      <PageHeader title="Plans" actions={<Button size="sm" onClick={() => setCreating(true)}><span aria-hidden="true" className="text-base leading-none">+</span> New plan</Button>} />
+      {data ? null : <PageHeader title="Plans" />}
       {notice ? <div className="mb-4"><Alert>{notice}</Alert></div> : null}
       {error && !data ? <Alert action={<Button variant="secondary" size="sm" onClick={reload}>Retry</Button>}>{messageOf(error)}</Alert> : null}
       {!data && !error ? <PageSpinner /> : null}
-      {data && data.plans.length === 0 ? (
-        <EmptyState title="No plans yet" action={<Button onClick={() => setCreating(true)}>+ New plan</Button>}>Write a plan once, then add it to any client from their page.</EmptyState>
+      {data ? (
+        <ListTable
+          title="Plans"
+          label="Plans"
+          minWidth={620}
+          rows={data.plans}
+          rowKey={(p) => p.id}
+          columns={columns}
+          defaultSort="name"
+          noun="plan"
+          action={<Button size="sm" onClick={() => setCreating(true)}><span aria-hidden="true" className="text-base leading-none">+</span> New plan</Button>}
+          empty={{ title: "No plans yet", text: "Write a plan once, then add it to any client from their page." }}
+        />
       ) : null}
-      {data && data.plans.length > 0 ? (
-        <ListTable label="Plans" minWidth={620} rows={data.plans} rowKey={(p) => p.id} columns={columns} defaultSort="name" noun="plan" />
-      ) : null}
+      <NewPlan key={draft} open={creating} onClose={() => setCreating(false)} onDiscard={startAfresh} onSaved={() => { startAfresh(); setNotice(null); reload(); }} />
       <ConfirmDialog open={!!toRemove} title="Remove this plan?" message={toRemove ? `“${toRemove.name}” will be removed from your list. Clients who already have it keep it.` : ""} confirmLabel="Remove" busy={busy} onConfirm={remove} onCancel={() => setToRemove(null)} />
     </>
   );

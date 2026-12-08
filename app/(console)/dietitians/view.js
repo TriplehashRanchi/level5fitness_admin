@@ -22,7 +22,7 @@ function Dietitians() {
   const [query, setQuery] = useState("");
   const [inviting, setInviting] = useState(false);
   const [inviteError, setInviteError] = useState(null);
-  const [show, setShow] = useState("all"); // all | active | disabled
+  const [show, setShow] = useState("all"); // all | active | disabled | invited
 
   const activeCount = data ? data.dietitians.filter((d) => !d.disabled).length : 0;
   const shown = useMemo(() => {
@@ -31,18 +31,22 @@ function Dietitians() {
       (d) => (show === "all" || (show === "disabled") === d.disabled) && (!q || `${d.name ?? ""} ${d.email}`.toLowerCase().includes(q))
     );
   }, [data, query, show]);
+  const invites = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return (data?.invites ?? []).filter((i) => !q || i.email.toLowerCase().includes(q));
+  }, [data, query]);
   const columns = [
     { key: "name", header: "Dietitian", sort: (d) => d.name || d.email, cell: (d) => <div className={d.disabled ? "opacity-55" : undefined}><PersonCell name={d.name} email={d.email} image={d.image} /></div> },
     {
       key: "clients", header: "Clients", sort: (d) => d.clients,
-      cell: (d) => <MeterCell percent={(d.clients / CLIENT_LIMIT) * 100} text={`${d.clients} / ${CLIENT_LIMIT}`} tone={d.clients > CLIENT_LIMIT ? "bg-warn" : "bg-brand"} label={`${d.clients} clients, of about ${CLIENT_LIMIT}`} />,
+      cell: (d) => <div className="max-w-52"><MeterCell percent={(d.clients / CLIENT_LIMIT) * 100} text={`${d.clients} / ${CLIENT_LIMIT}`} tone={d.clients > CLIENT_LIMIT ? "bg-warn" : "bg-brand"} label={`${d.clients} clients, of about ${CLIENT_LIMIT}`} /></div>,
     },
     { key: "seen", header: "Last seen", muted: true, nowrap: true, sort: (d) => (d.lastSeenAt ? -Date.parse(d.lastSeenAt) : null), cell: (d) => timeAgo(d.lastSeenAt) },
     {
       key: "status", header: "Can sign in", sort: (d) => (d.disabled ? 1 : 0),
       cell: (d) => (
         <div className="flex items-center gap-3">
-          <Switch checked={!d.disabled} onChange={() => toggle(d)} disabled={busy} label={`${d.name || d.email} can sign in`} />
+          <Switch small checked={!d.disabled} onChange={() => toggle(d)} disabled={busy} label={`${d.name || d.email} can sign in`} />
           <span className={d.disabled ? "text-xs font-semibold text-accent" : "text-xs text-muted"}>{d.disabled ? "Disabled" : "Active"}</span>
         </div>
       ),
@@ -57,9 +61,9 @@ function Dietitians() {
     },
   ];
   const inviteColumns = [
-    { key: "email", header: "Email", cell: (i) => <span className="font-semibold text-fg">{i.email}</span> },
-    { key: "invited", header: "Invited", muted: true, nowrap: true, cell: (i) => fmtDateTime(i.invitedAt) },
-    { key: "actions", header: "Actions", hidden: true, align: "right", cell: (i) => <Button variant="secondary" size="sm" onClick={() => setConfirm({ kind: "revoke", target: i })} disabled={busy}>Revoke</Button> },
+    { key: "email", header: "Email", sort: (i) => i.email, cell: (i) => <PersonCell name={i.email} sub="Waiting for first sign-in" /> },
+    { key: "invited", header: "Invited", muted: true, nowrap: true, sort: (i) => i.invitedAt, cell: (i) => fmtDateTime(i.invitedAt) },
+    { key: "actions", header: "Actions", hidden: true, align: "right", cell: (i) => <button type="button" onClick={() => setConfirm({ kind: "revoke", target: i })} disabled={busy} className="rounded-md px-2.5 py-1 text-xs font-semibold text-accent transition-colors hover:bg-accent/10 disabled:opacity-40">Revoke</button> },
   ];
 
   const act = async (fn, okText) => {
@@ -116,6 +120,8 @@ function Dietitians() {
     try {
       const res = await api("/admin/dietitians", { method: "POST", body: { email: address } });
       setInviting(false);
+      // Show where the invitation went.
+      if (res.result !== "promoted") setShow("invited");
       setNotice({
         tone: "good",
         text:
@@ -140,45 +146,38 @@ function Dietitians() {
   const toggle = (d) =>
     act(() => api(`/admin/dietitians/${encodeURIComponent(d.id)}`, { method: "PATCH", body: { disabled: !d.disabled } }), d.disabled ? `${d.name || d.email} can sign in again.` : `${d.name || d.email} is disabled and cannot sign in.`);
 
+  // One toolbar for the team and for the invitations still waiting.
+  const bar = data ? {
+    title: "Dietitians",
+    search: { value: query, onChange: setQuery, placeholder: "Search by name or email", label: "Search dietitians" },
+    filters: {
+      value: show, onChange: setShow,
+      options: [{ id: "all", label: "All", count: data.dietitians.length }, { id: "active", label: "Active", count: activeCount }, { id: "disabled", label: "Disabled", count: data.dietitians.length - activeCount }, { id: "invited", label: "Invited", count: data.invites.length }],
+    },
+    action: <Button size="sm" onClick={openInvite}>+ Invite dietitian</Button>,
+  } : null;
+
   return (
     <>
-      <PageHeader
-        title="Dietitians"
-        subtitle="Your team. A dietitian signs in with Google, after you invite their email address."
-        actions={<Button onClick={openInvite}>+ Invite dietitian</Button>}
-      />
-
       {notice ? <div className="mb-4"><Alert tone={notice.tone === "good" ? "good" : "bad"}>{notice.text}</Alert></div> : null}
       {error ? <div className="mb-4"><Alert action={<Button variant="secondary" size="sm" onClick={reload}>Retry</Button>}>{messageOf(error)}</Alert></div> : null}
       {!data && !error ? <PageSpinner /> : null}
 
-      {data ? (
+      {data && data.dietitians.length === 0 && data.invites.length === 0 ? (
         <>
-          {data.dietitians.length === 0 ? (
-            <EmptyState title="No dietitians yet" action={<Button onClick={openInvite}>+ Invite dietitian</Button>}>They appear here after their first sign-in.</EmptyState>
-          ) : (
-            <ListTable
-              label="Dietitians"
-              minWidth={680}
-              rows={shown}
-              rowKey={(d) => d.id}
-              columns={columns}
-              defaultSort="name"
-              search={{ value: query, onChange: setQuery, placeholder: "Search by name or email", label: "Search dietitians" }}
-              filters={{ options: [{ id: "all", label: "All", count: data.dietitians.length }, { id: "active", label: "Active", count: activeCount }, { id: "disabled", label: "Disabled", count: data.dietitians.length - activeCount }], value: show, onChange: setShow }}
-              noun="dietitian"
-              total={data.dietitians.length}
-              empty={{ title: "No dietitians in this view", action: <Button variant="secondary" size="sm" onClick={() => { setQuery(""); setShow("all"); }}>Show all</Button> }}
-            />
-          )}
-
-          {data.invites.length === 0 ? null : (
-            <>
-            <h2 className="mb-3 mt-8 text-base font-semibold text-fg">Invited, not signed in yet</h2>
-            <ListTable label="Pending invitations" minWidth={520} rows={data.invites} rowKey={(i) => i.email} columns={inviteColumns} noun="invitation" />
-            </>
-          )}
+          <PageHeader title="Dietitians" />
+          <EmptyState title="No dietitians yet" action={<Button onClick={openInvite}>+ Invite dietitian</Button>}>Invite their Google email address. They appear here after their first sign-in.</EmptyState>
         </>
+      ) : data ? (
+        show === "invited" ? (
+          <ListTable key="invited" {...bar} label="Pending invitations" minWidth={520} rows={invites} rowKey={(i) => i.email} columns={inviteColumns} defaultSort="-invited"
+            noun="invitation" total={data.invites.length}
+            empty={{ title: query ? "Nobody matches" : "No invitations waiting" }} />
+        ) : (
+          <ListTable key="team" {...bar} label="Dietitians" minWidth={680} rows={shown} rowKey={(d) => d.id} columns={columns} defaultSort="name"
+            noun="dietitian" total={data.dietitians.length}
+            empty={{ title: "No dietitians in this view", action: <Button variant="secondary" size="sm" onClick={() => { setQuery(""); setShow("all"); }}>Show all</Button> }} />
+        )
       ) : null}
 
       <Modal

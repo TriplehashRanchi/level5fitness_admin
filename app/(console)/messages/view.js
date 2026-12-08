@@ -22,17 +22,17 @@ function ConversationRow({ c, active, today, onOpen }) {
         onClick={onOpen}
         aria-current={active ? "true" : undefined}
         className={cx(
-          "flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left transition-colors",
+          "flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors",
           active ? "bg-brand/10 ring-1 ring-inset ring-brand/20" : "hover:bg-fg/5"
         )}
       >
         <span className="relative shrink-0">
           {c.key === ADMIN_KEY ? (
-            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-sky/15 text-sky">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Zm-4 9 3 3 5-6" /></svg>
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-sky/15 text-sky">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Zm-4 9 3 3 5-6" /></svg>
             </span>
           ) : (
-            <Avatar name={c.name} image={c.image} size={44} />
+            <Avatar name={c.name} image={c.image} size={36} />
           )}
           <OnlineDot online={c.online} />
         </span>
@@ -95,18 +95,18 @@ function GroupRow({ g, active, today, onOpen }) {
         type="button"
         onClick={onOpen}
         aria-current={active ? "true" : undefined}
-        className={cx("flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left transition-colors", active ? "bg-brand/10 ring-1 ring-inset ring-brand/20" : "hover:bg-fg/5")}
+        className={cx("flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors", active ? "bg-brand/10 ring-1 ring-inset ring-brand/20" : "hover:bg-fg/5")}
       >
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-fg/10 text-fg">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-fg/10 text-fg">
           {g.chatMode === "staff" ? (
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 10v4h3l6 4V6l-6 4H4z" /><path d="M17 9a4 4 0 0 1 0 6" /></svg>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 10v4h3l6 4V6l-6 4H4z" /><path d="M17 9a4 4 0 0 1 0 6" /></svg>
           ) : (
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /></svg>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /></svg>
           )}
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline justify-between gap-2">
-            <span className="truncate text-sm font-semibold text-fg">{g.name}</span>
+            <span className="truncate text-sm font-semibold text-fg">{g.name === g.communityName ? g.name : `${g.communityName} · ${g.name}`}</span>
             {g.last ? <span className="shrink-0 text-[11px] tabular-nums text-muted">{shortTime(g.last.createdAt, today)}</span> : null}
           </span>
           <span className="mt-0.5 block truncate text-xs text-muted">{groupPreview(g.last) ?? (g.chatMode === "staff" ? "Team only · No messages yet" : "No messages yet")}</span>
@@ -172,35 +172,35 @@ export default function MessagesPage() {
     <div className="relative flex h-[calc(100dvh-var(--bar)-3px)] min-h-[26rem] overflow-hidden lg:h-[calc(100dvh-var(--bar))]">
       {/* The list of conversations. On a phone it gives way to the open conversation. */}
       <aside className={cx("w-full shrink-0 flex-col border-line bg-ink lg:flex lg:w-[340px] lg:border-r 2xl:w-[380px]", selected ? "hidden" : "flex")} aria-label="Conversations">
-        <div className="border-b border-line px-4 pb-3 pt-5">
+        <div className="space-y-2.5 border-b border-line px-3 py-3">
           <div className="flex items-center justify-between gap-3 px-1">
-            <h1 className="text-xl font-semibold tracking-tight text-fg">Messages</h1>
-            {total ? <span className="rounded-full bg-brand/15 px-2.5 py-0.5 text-[11px] font-semibold text-brand">{total} unread</span> : null}
+            <h1 className="text-lg font-semibold tracking-tight text-fg">Messages</h1>
+            <div className="flex gap-1" role="group" aria-label="Filter conversations">
+              {[[false, "All"], [true, "Unread"]].map(([value, label]) => (
+                <button
+                  key={label}
+                  type="button"
+                  aria-pressed={onlyUnread === value}
+                  onClick={() => setOnlyUnread(value)}
+                  className={cx("rounded-full px-3 py-1 text-xs font-semibold transition-colors", onlyUnread === value ? "bg-brand/12 text-brand" : "text-muted hover:bg-fg/5 hover:text-fg")}
+                >
+                  {label}
+                  {value && total ? <span className="ml-1 tabular-nums">{total}</span> : null}
+                </button>
+              ))}
+            </div>
           </div>
-          <label className="relative mt-3 block">
+          <label className="relative block">
             <span className="sr-only">Search conversations</span>
-            <svg className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></svg>
+            <svg className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></svg>
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={isAdmin ? "Search dietitians" : "Search clients"}
-              className="w-full rounded-full border border-line bg-card-2 py-2 pl-10 pr-4 text-sm text-fg placeholder:text-muted focus:border-brand/60 focus:outline-none"
+              placeholder="Search"
+              className="h-9 w-full rounded-xl border border-transparent bg-card-2 pl-9 pr-3 text-sm text-fg placeholder:text-muted focus:border-brand/60 focus:outline-none"
             />
           </label>
-          <div className="mt-3 flex gap-1.5" role="group" aria-label="Filter conversations">
-            {[[false, "All"], [true, "Unread"]].map(([value, label]) => (
-              <button
-                key={label}
-                type="button"
-                aria-pressed={onlyUnread === value}
-                onClick={() => setOnlyUnread(value)}
-                className={cx("rounded-full px-3.5 py-1 text-xs font-semibold transition-colors", onlyUnread === value ? "bg-brand text-ink" : "text-muted hover:bg-fg/5 hover:text-fg")}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
         </div>
 
         <div className="chat-scroll min-h-0 flex-1 overflow-y-auto p-2">
@@ -227,18 +227,14 @@ export default function MessagesPage() {
               <ul className="space-y-0.5">
                 {shown.map((c) => <ConversationRow key={c.key} c={c} today={today} active={c.key === selected} onOpen={() => open(c.key)} />)}
               </ul>
-              {/* Each community, with its groups under it. */}
-              {[...new Set(shownGroups.map((g) => g.communityId))].map((cid) => {
-                const inside = shownGroups.filter((g) => g.communityId === cid);
-                return (
-                  <div key={cid}>
-                    <p className="truncate px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-widest text-muted">{inside[0].communityName}</p>
-                    <ul className="space-y-0.5" aria-label={`${inside[0].communityName} groups`}>
-                      {inside.map((g) => <GroupRow key={g.id} g={g} today={today} active={selected === GROUP_PREFIX + g.id} onOpen={() => open(GROUP_PREFIX + g.id)} />)}
-                    </ul>
-                  </div>
-                );
-              })}
+              {shownGroups.length ? (
+                <>
+                  <p className="px-2.5 pb-1 pt-3 text-xs font-semibold text-muted">Community</p>
+                  <ul className="space-y-0.5" aria-label="Community chats">
+                    {shownGroups.map((g) => <GroupRow key={g.id} g={g} today={today} active={selected === GROUP_PREFIX + g.id} onOpen={() => open(GROUP_PREFIX + g.id)} />)}
+                  </ul>
+                </>
+              ) : null}
             </>
           )}
         </div>

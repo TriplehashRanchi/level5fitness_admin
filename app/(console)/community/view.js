@@ -5,10 +5,10 @@ import { useRouter } from "next/navigation";
 import { messageOf } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useApi } from "@/lib/use-api";
-import { audienceSummary, joinLabel, joinTone } from "@/lib/community";
+import { audienceSummary, joinLabel } from "@/lib/community";
 import CommunityForm, { CommunityThumb } from "@/components/community-form";
 import { ListTable } from "@/components/table";
-import { Alert, Avatar, Badge, Button, PageHeader, PageSpinner } from "@/components/ui";
+import { Alert, Avatar, Badge, Button, PageSpinner } from "@/components/ui";
 
 /** The hosts as a short row of overlapping pictures. */
 function Hosts({ hosts }) {
@@ -22,6 +22,18 @@ function Hosts({ hosts }) {
     </span>
   );
 }
+
+/** A coloured dot and a word, as the list's quiet way of saying a state. */
+function Dot({ tone, children }) {
+  const color = { good: "bg-brand", sky: "bg-sky", warn: "bg-amber-500", off: "bg-fg/25" }[tone];
+  return (
+    <span className="inline-flex items-center gap-2">
+      <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${color}`} aria-hidden="true" />
+      {children}
+    </span>
+  );
+}
+const JOIN_DOT = { open: "good", request: "sky", invite: "warn" };
 
 export default function CommunityPage() {
   const { staff } = useAuth();
@@ -54,7 +66,7 @@ export default function CommunityPage() {
       key: "name", header: "Community", sort: (c) => c.name,
       cell: (c) => (
         <div className="flex min-w-0 max-w-64 items-center gap-3">
-          <CommunityThumb community={c} />
+          <CommunityThumb community={c} size={32} />
           <div className="min-w-0">
             <p className="truncate font-semibold text-fg">{c.name}</p>
             {c.description ? <p className="truncate text-xs text-muted">{c.description}</p> : null}
@@ -62,10 +74,10 @@ export default function CommunityPage() {
         </div>
       ),
     },
-    { key: "join", header: "Who can join", nowrap: true, sort: (c) => c.joinMode, cell: (c) => <Badge tone={joinTone(c.joinMode)}>{joinLabel(c.joinMode)}</Badge> },
+    { key: "join", header: "Who can join", nowrap: true, sort: (c) => c.joinMode, cell: (c) => <Dot tone={JOIN_DOT[c.joinMode]}>{joinLabel(c.joinMode)}</Dot> },
     { key: "audience", header: "Who sees it", cell: (c) => <p className="line-clamp-2 min-w-36 max-w-xs text-fg-3" title={audienceSummary(c.audience, names)}>{audienceSummary(c.audience, names)}</p> },
     {
-      key: "members", header: "Members", nowrap: true, align: "right", sort: (c) => c.members,
+      key: "members", header: "Members", nowrap: true, sort: (c) => c.members,
       cell: (c) => (
         <>
           <span className="tabular-nums">{c.members}{c.capacity ? <span className="text-muted"> / {c.capacity}</span> : null}</span>
@@ -74,18 +86,19 @@ export default function CommunityPage() {
       ),
     },
     { key: "hosts", header: "Hosts", className: "hidden @4xl:table-cell", cell: (c) => <Hosts hosts={c.hosts} /> },
-    { key: "groups", header: "Groups", className: "hidden @4xl:table-cell", nowrap: true, align: "right", sort: (c) => c.groupCount, cell: (c) => <span className="tabular-nums">{c.groupCount}</span> },
-    { key: "status", header: "Status", nowrap: true, sort: (c) => Number(c.active), cell: (c) => (c.active ? <Badge tone="good">Active</Badge> : <Badge>Off</Badge>) },
+    { key: "groups", header: "Groups", className: "hidden @4xl:table-cell", nowrap: true, sort: (c) => c.groupCount, cell: (c) => <span className="tabular-nums">{c.groupCount}</span> },
+    { key: "status", header: "Status", nowrap: true, sort: (c) => Number(c.active), cell: (c) => <Dot tone={c.active ? "good" : "off"}>{c.active ? "Active" : "Off"}</Dot> },
   ];
 
   return (
     <>
-      <PageHeader title="Community" actions={isAdmin ? <Button onClick={() => setCreating(true)}>New community</Button> : null} />
       {error ? <div className="mb-4"><Alert>{messageOf(error)}</Alert></div> : null}
       {!data && !error ? <PageSpinner /> : null}
       {data ? (
         <ListTable
           label="Communities"
+          title="Community"
+          action={isAdmin ? <Button size="sm" onClick={() => setCreating(true)}>+ New community</Button> : null}
           minWidth={640}
           rows={rows}
           rowKey={(c) => c.id}
