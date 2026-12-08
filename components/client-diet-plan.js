@@ -25,7 +25,7 @@ export function DayStrip({ day, setDay, week, today, summary = [] }) {
               onClick={() => setDay(d)}
               aria-pressed={selected}
               aria-label={`${fullDate(d)}${summary.length ? (planned ? `, ${info.done} of ${info.total} done` : ", nothing planned") : ""}`}
-              className={cx("rounded-2xl py-2 text-center transition-colors", selected ? "bg-brand text-ink" : "bg-card-2 text-white hover:bg-white/10")}
+              className={cx("rounded-2xl py-2 text-center transition-colors", selected ? "bg-brand text-ink" : "bg-card-2 text-fg hover:bg-fg/10")}
             >
               <span className={cx("block text-[11px] font-semibold", selected ? "text-ink" : "text-muted")}>{weekdayShort(d)}</span>
               <span className={cx("block text-base font-bold tabular-nums", !selected && d === today && "text-brand")}>{dayNumber(d)}</span>
@@ -118,7 +118,7 @@ export default function ClientDietPlan({ id, day, today, plan, onChanged, langua
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold text-zinc-200">{fullDate(day)}{day === today ? <span className="ml-2"><Badge tone="brand">Today</Badge></span> : null}</h3>
+        <h3 className="text-sm font-semibold text-fg-2">{fullDate(day)}{day === today ? <span className="ml-2"><Badge tone="brand">Today</Badge></span> : null}</h3>
         <div className="flex gap-2">
           <Button variant="secondary" size="sm" onClick={copyPrevious} loading={busy && !adding && !toDelete} disabled={busy}>Copy previous day</Button>
           <Button size="sm" onClick={openAdd} disabled={busy}>+ Add item</Button>
@@ -143,7 +143,7 @@ export default function ClientDietPlan({ id, day, today, plan, onChanged, langua
                 {slotItems.map((item) => (
                   <li key={item.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-line bg-card-2 p-4 sm:flex-nowrap">
                     <span
-                      className={cx("flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-black", item.done ? "bg-brand text-ink" : "border-2 border-white/25")}
+                      className={cx("flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-black", item.done ? "bg-brand text-ink" : "border-2 border-fg/25")}
                       role="img"
                       aria-label={item.done ? "Completed by the member" : "Not completed yet"}
                       title={item.done ? "Completed by the member" : "Not completed yet"}
@@ -151,7 +151,7 @@ export default function ClientDietPlan({ id, day, today, plan, onChanged, langua
                       {item.done ? "✓" : ""}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="font-semibold text-white">{item.title}</p>
+                      <p className="font-semibold text-fg">{item.title}</p>
                       {item.details ? <p className="text-sm text-muted">{item.details}</p> : null}
                       {item.done && item.completedAt ? <p className="text-xs text-brand">Done at {fmtTime(item.completedAt)}</p> : null}
                     </div>

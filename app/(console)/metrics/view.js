@@ -13,12 +13,12 @@ function Measure({ m }) {
   return (
     <li className="rounded-2xl border border-line bg-card p-5">
       <div className="flex items-start justify-between gap-3">
-        <p className="text-sm font-semibold text-white">{m.label}</p>
+        <p className="text-sm font-semibold text-fg">{m.label}</p>
         {m.target != null ? <Badge tone={none ? "neutral" : met ? "good" : "warn"}>{none ? `Goal ${m.target}%` : met ? "On target" : `Goal ${m.target}%`}</Badge> : <Badge tone="neutral">No goal yet</Badge>}
       </div>
-      <p className={cx("mt-3 text-4xl font-semibold tracking-tight tabular-nums", none ? "text-muted" : met ? "text-brand" : "text-white")}>{none ? "–" : `${m.value}%`}</p>
-      <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-label={m.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={none ? undefined : m.value}>
-        {!none ? <div className={cx("h-full rounded-full", met ? "bg-brand" : "bg-amber-300")} style={{ width: `${m.value}%` }} /> : null}
+      <p className={cx("mt-3 text-4xl font-semibold tracking-tight tabular-nums", none ? "text-muted" : met ? "text-brand" : "text-fg")}>{none ? "–" : `${m.value}%`}</p>
+      <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-fg/10" role="progressbar" aria-label={m.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={none ? undefined : m.value}>
+        {!none ? <div className={cx("h-full rounded-full", met ? "bg-brand" : "bg-amber-500")} style={{ width: `${m.value}%` }} /> : null}
       </div>
       <p className="mt-3 text-xs leading-5 text-muted">{m.detail}</p>
       <p className="mt-1 text-xs text-muted">{m.of ? `From ${m.of} ${m.unit}` : `Nobody to measure yet (${m.unit})`}</p>
@@ -42,7 +42,7 @@ function Metrics() {
           </ul>
 
           <section aria-labelledby="stages-title" className="rounded-2xl border border-line bg-card p-5">
-            <h2 id="stages-title" className="text-sm font-semibold text-white">Where members are in their journey</h2>
+            <h2 id="stages-title" className="text-sm font-semibold text-fg">Where members are in their journey</h2>
             {total === 0 ? (
               <p className="mt-3 text-sm text-muted">Appears after the system has looked at your clients (it checks every 30 minutes).</p>
             ) : (
@@ -50,12 +50,12 @@ function Metrics() {
                 {STAGE_ORDER.map((k) => (
                   <li key={k} className="flex items-center justify-between rounded-xl bg-card-2/60 px-4 py-3">
                     <Badge tone={STAGES[k].tone}>{STAGES[k].label}</Badge>
-                    <span className="text-xl font-semibold tabular-nums text-white">{stages[k] ?? 0}</span>
+                    <span className="text-xl font-semibold tabular-nums text-fg">{stages[k] ?? 0}</span>
                   </li>
                 ))}
               </ul>
             )}
-            <p className="mt-4 text-xs text-muted">Cancellations in the last 90 days: <span className="font-semibold text-zinc-200">{data.cancellations90}</span> · Open cases: {data.cases.open} · Overdue: {data.cases.overdue} · Escalated: {data.cases.escalated}</p>
+            <p className="mt-4 text-xs text-muted">Cancellations in the last 90 days: <span className="font-semibold text-fg-2">{data.cancellations90}</span> · Open cases: {data.cases.open} · Overdue: {data.cases.overdue} · Escalated: {data.cases.escalated}</p>
           </section>
           <p className="text-xs leading-5 text-muted">Money measures (paid conversion, revenue, cost per member) will appear when payments are added. Targets are the proposals from the product blueprint and can be changed once the pilot has a baseline.</p>
         </div>

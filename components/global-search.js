@@ -208,21 +208,21 @@ export default function GlobalSearch({ className, role = "admin" }) {
           onFocus={() => setOpen(true)}
           onKeyDown={onKeyDown}
           placeholder={mode.placeholder}
-          className="h-11 w-full rounded-full border border-line bg-card pl-11 pr-16 text-sm text-white placeholder:text-zinc-500 focus:border-brand/60 [&::-webkit-search-cancel-button]:hidden"
+          className="h-11 w-full rounded-full border border-line bg-card pl-11 pr-16 text-sm text-fg placeholder:text-fg-4 focus:border-brand/60 [&::-webkit-search-cancel-button]:hidden"
         />
         <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-md border border-line bg-card-2 px-1.5 py-0.5 font-sans text-[11px] font-semibold text-muted sm:block">Ctrl K</kbd>
       </div>
 
       {show ? (
-        <div id={listId} role="listbox" aria-label="Search results" className="absolute inset-x-0 top-full z-40 mt-2 max-h-[70vh] overflow-y-auto rounded-2xl border border-line bg-card-2 p-2 shadow-2xl shadow-black/60">
+        <div id={listId} role="listbox" aria-label="Search results" className="absolute inset-x-0 top-full z-40 mt-2 max-h-[70vh] overflow-y-auto rounded-2xl border border-line bg-card-2 p-2 shadow-2xl shadow-black/10">
           {text.trim().length < 2 ? (
             <p className="px-3 py-3 text-sm text-muted">Type at least 2 letters.</p>
           ) : waiting ? (
             <p className="px-3 py-3 text-sm text-muted" role="status">Searching…</p>
           ) : error ? (
             <div className="flex items-center justify-between gap-3 px-3 py-3">
-              <p className="text-sm text-white">{messageOf(error)}</p>
-              <button type="button" onClick={reload} className="shrink-0 rounded-full bg-card-2 px-3 py-1.5 text-xs font-semibold text-white hover:bg-card-3">Try again</button>
+              <p className="text-sm text-fg">{messageOf(error)}</p>
+              <button type="button" onClick={reload} className="shrink-0 rounded-full bg-card-2 px-3 py-1.5 text-xs font-semibold text-fg hover:bg-card-3">Try again</button>
             </div>
           ) : !rows.length ? (
             <p className="px-3 py-3 text-sm text-muted">Nothing matches “{term}”.</p>
@@ -242,7 +242,7 @@ export default function GlobalSearch({ className, role = "admin" }) {
                       tabIndex={-1}
                       onMouseEnter={() => setActive(rows.indexOf(row))}
                       onClick={() => go(row)}
-                      className={cx("flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left", selected ? "bg-brand/10" : "hover:bg-white/5")}
+                      className={cx("flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left", selected ? "bg-brand/10" : "hover:bg-fg/5")}
                     >
                       {row.person ? (
                         <Avatar name={row.person.name || row.person.email} image={row.person.image} size={34} />
@@ -250,7 +250,7 @@ export default function GlobalSearch({ className, role = "admin" }) {
                         <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-card-2 text-muted"><Icon name={row.icon} size={16} /></span>
                       )}
                       <span className="min-w-0 flex-1">
-                        <span className={cx("block truncate text-sm font-semibold", selected ? "text-brand" : "text-white")}>{row.title}</span>
+                        <span className={cx("block truncate text-sm font-semibold", selected ? "text-brand" : "text-fg")}>{row.title}</span>
                         {row.detail ? <span className="block truncate text-xs text-muted">{row.detail}</span> : null}
                       </span>
                     </button>

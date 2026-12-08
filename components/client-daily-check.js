@@ -13,14 +13,14 @@ const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
 function Meter({ label, value, goal, unit }) {
   const has = typeof goal === "number" && goal > 0;
   const pct = has ? Math.min(100, Math.round((value / goal) * 100)) : 0;
-  const tone = !has ? "bg-white/20" : value >= goal ? "bg-good" : value > 0 ? "bg-warn" : "bg-accent";
+  const tone = !has ? "bg-fg/20" : value >= goal ? "bg-good" : value > 0 ? "bg-warn" : "bg-accent";
   return (
     <div className="rounded-2xl border border-line bg-card-2 p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-        <p className="text-sm font-semibold text-white">{label}</p>
+        <p className="text-sm font-semibold text-fg">{label}</p>
         <p className="text-xs tabular-nums text-muted">{has ? `${nf.format(value)} / ${nf.format(goal)} ${unit}` : `${nf.format(value)} ${unit} · no target`}</p>
       </div>
-      <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} className="mt-3 h-2 overflow-hidden rounded-full bg-black/30">
+      <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} className="mt-3 h-2 overflow-hidden rounded-full bg-card-2">
         <div className={cx("h-full rounded-full", tone)} style={{ width: `${pct}%` }} />
       </div>
       {has ? <p className="mt-1.5 text-xs tabular-nums text-muted">{pct}%</p> : null}
@@ -91,11 +91,11 @@ function Day({ id, day, today, refreshToken }) {
                       <img src={m.photoUrl} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" referrerPolicy="no-referrer" />
                     </button>
                   ) : (
-                    <div className="flex aspect-square w-full items-center justify-center bg-black/20 text-xs text-muted">No photo</div>
+                    <div className="flex aspect-square w-full items-center justify-center bg-card-2 text-xs text-muted">No photo</div>
                   )}
                   <div className="p-3">
-                    <p className="truncate text-sm font-semibold text-white">{title}</p>
-                    {m.note ? <p className="mt-0.5 line-clamp-2 text-xs text-zinc-300">{m.note}</p> : null}
+                    <p className="truncate text-sm font-semibold text-fg">{title}</p>
+                    {m.note ? <p className="mt-0.5 line-clamp-2 text-xs text-fg-3">{m.note}</p> : null}
                   </div>
                 </li>
               );
@@ -111,13 +111,13 @@ function Day({ id, day, today, refreshToken }) {
             <Empty title="Nothing planned">Add items in the Diet plan section below.</Empty>
           ) : (
             <div className="rounded-2xl border border-line bg-card-2 p-4">
-              <p className="text-sm font-semibold text-white tabular-nums">
+              <p className="text-sm font-semibold text-fg tabular-nums">
                 <span className={num(diet.done) >= diet.total ? "text-good" : num(diet.done) > 0 ? "text-warn" : "text-accent"}>{num(diet.done)}</span> of {diet.total} done
               </p>
               <ul className="mt-2 space-y-1.5">
                 {dietItems.map((i) => (
-                  <li key={i.id} className="flex items-center gap-2 text-xs text-zinc-300">
-                    <span aria-hidden="true" className={cx("flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[9px] font-black", i.done ? "bg-brand text-ink" : "border border-white/25")}>{i.done ? "✓" : ""}</span>
+                  <li key={i.id} className="flex items-center gap-2 text-xs text-fg-3">
+                    <span aria-hidden="true" className={cx("flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[9px] font-black", i.done ? "bg-brand text-ink" : "border border-fg/25")}>{i.done ? "✓" : ""}</span>
                     <span className="sr-only">{i.done ? "Done:" : "Not done:"}</span>
                     <span className="truncate">{SLOT_LABEL[i.mealSlot] ? `${SLOT_LABEL[i.mealSlot]}: ` : ""}{i.title}</span>
                   </li>
@@ -134,7 +134,7 @@ function Day({ id, day, today, refreshToken }) {
             <ul className="space-y-2">
               {workouts.map((w) => (
                 <li key={w.id} className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-card-2 p-3 text-sm">
-                  <span className="truncate font-semibold text-white">{w.title}</span>
+                  <span className="truncate font-semibold text-fg">{w.title}</span>
                   <span className="shrink-0 text-xs tabular-nums text-muted">{w.durationMin} min{w.calories != null ? ` · ${w.calories} kcal` : ""}</span>
                 </li>
               ))}
@@ -175,7 +175,7 @@ export default function ClientDailyCheck({ memberId, refreshToken = 0 }) {
         </>
       }
     >
-      <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold text-zinc-200">{fullDate(day)} {day === today ? <Badge tone="brand">{dayLabel(day, today)}</Badge> : null}</h3>
+      <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold text-fg-2">{fullDate(day)} {day === today ? <Badge tone="brand">{dayLabel(day, today)}</Badge> : null}</h3>
       <Day key={day} id={memberId} day={day} today={today} refreshToken={refreshToken + manual} />
     </Section>
   );

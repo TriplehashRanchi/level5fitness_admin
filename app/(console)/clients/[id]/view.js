@@ -34,7 +34,7 @@ function Row({ label, children }) {
   return (
     <div className="grid gap-1 py-3 sm:grid-cols-[180px_1fr] sm:gap-4">
       <dt className="text-sm font-medium text-muted">{label}</dt>
-      <dd className="min-w-0 text-sm text-white">{children}</dd>
+      <dd className="min-w-0 text-sm text-fg">{children}</dd>
     </div>
   );
 }
@@ -74,7 +74,7 @@ function RecentWorkouts({ list, today }) {
       {list.map((d) => (
         <li key={d.day} className="py-3">
           <p className="text-sm font-semibold text-brand">{dayLabel(d.day, today)} <span className="font-normal tabular-nums text-muted">· {d.totalMinutes ?? 0} min · {d.totalCalories ?? 0} kcal</span></p>
-          <ul className="mt-1 text-sm text-zinc-300">
+          <ul className="mt-1 text-sm text-fg-3">
             {(d.workouts ?? []).map((w) => (
               <li key={w.id}>{w.title} · <span className="tabular-nums">{w.durationMin} min{w.startedAt ? ` · ${fmtTime(w.startedAt)}` : ""}</span></li>
             ))}
@@ -159,7 +159,7 @@ export default function ClientPage() {
       <Section id="overview" title="Overview" description="The last 7 days, including today, against the targets.">
         {weeksError ? <div className="mb-4"><SectionError onRetry={reloadWeeks}>{messageOf(weeksError)}</SectionError></div> : null}
         <ClientOverview stats={stats} days={days} targets={targets} today={today} ready={!weeksLoading} />
-        <h3 className="mb-2 mt-8 text-sm font-semibold text-zinc-200">Recent workouts</h3>
+        <h3 className="mb-2 mt-8 text-sm font-semibold text-fg-2">Recent workouts</h3>
         {d ? <RecentWorkouts list={workouts} today={today} /> : <SectionSkeleton rows={2} label="Loading workouts…" />}
       </Section>
 

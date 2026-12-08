@@ -74,7 +74,7 @@ function Stories() {
   };
 
   const columns = [
-    { key: "name", header: "Name", sort: (s) => s.name, cell: (s) => <p className="font-medium text-white">{s.name}</p> },
+    { key: "name", header: "Name", sort: (s) => s.name, cell: (s) => <p className="font-medium text-fg">{s.name}</p> },
     { key: "text", header: "Testimonial", cell: (s) => <p className="max-w-md truncate">{s.text}</p> },
     { key: "video", header: "Video", nowrap: true, sort: (s) => Number(s.hasVideo), cell: (s) => (s.hasVideo ? <Badge tone="brand">Video</Badge> : "–") },
     { key: "added", header: "Added", nowrap: true, sort: (s) => s.addedAt, cell: (s) => day(s.addedAt) },
@@ -109,9 +109,9 @@ function Stories() {
         {open ? (
           <div className="space-y-4">
             {open.hasVideo ? <VideoPreview id={open.id} /> : null}
-            <p className="text-base leading-7 text-white">“{open.text}”</p>
+            <p className="text-base leading-7 text-fg">“{open.text}”</p>
             <p className="text-sm text-muted">
-              Shown as <span className="font-semibold text-white">{open.name}</span>
+              Shown as <span className="font-semibold text-fg">{open.name}</span>
               {open.programmeDay ? `, on day ${open.programmeDay} of their journey` : ""}.
             </p>
             {problem ? <Alert>{problem}</Alert> : null}

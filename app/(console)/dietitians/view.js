@@ -57,7 +57,7 @@ function Dietitians() {
     },
   ];
   const inviteColumns = [
-    { key: "email", header: "Email", cell: (i) => <span className="font-semibold text-white">{i.email}</span> },
+    { key: "email", header: "Email", cell: (i) => <span className="font-semibold text-fg">{i.email}</span> },
     { key: "invited", header: "Invited", muted: true, nowrap: true, cell: (i) => fmtDateTime(i.invitedAt) },
     { key: "actions", header: "Actions", hidden: true, align: "right", cell: (i) => <Button variant="secondary" size="sm" onClick={() => setConfirm({ kind: "revoke", target: i })} disabled={busy}>Revoke</Button> },
   ];
@@ -174,7 +174,7 @@ function Dietitians() {
 
           {data.invites.length === 0 ? null : (
             <>
-            <h2 className="mb-3 mt-8 text-base font-semibold text-white">Invited, not signed in yet</h2>
+            <h2 className="mb-3 mt-8 text-base font-semibold text-fg">Invited, not signed in yet</h2>
             <ListTable label="Pending invitations" minWidth={520} rows={data.invites} rowKey={(i) => i.email} columns={inviteColumns} noun="invitation" />
             </>
           )}

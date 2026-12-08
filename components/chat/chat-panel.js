@@ -63,7 +63,7 @@ function TypingBubble({ name, image }) {
   return (
     <div className="mb-2 flex items-end gap-2" role="status" aria-label={`${name} is typing`}>
       <span className="w-7 shrink-0"><Avatar name={name} image={image} size={28} /></span>
-      <span className="chat-pop flex items-center gap-1 rounded-2xl rounded-bl-md bg-white/10 px-3.5 py-3">
+      <span className="chat-pop flex items-center gap-1 rounded-2xl rounded-bl-md bg-fg/10 px-3.5 py-3">
         <span className="typing-dot" /><span className="typing-dot" /><span className="typing-dot" />
       </span>
     </div>
@@ -226,7 +226,7 @@ export default function ChatPanel({ convKey, path, role, name, image, note, acti
       {header ? (
         <div className="flex items-center gap-3 border-b border-line px-4 py-3 sm:px-5">
           {onBack ? (
-            <button type="button" onClick={onBack} aria-label="Back to all conversations" className="-ml-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted hover:bg-white/5 hover:text-white lg:hidden">
+            <button type="button" onClick={onBack} aria-label="Back to all conversations" className="-ml-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted hover:bg-fg/5 hover:text-fg lg:hidden">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
             </button>
           ) : null}
@@ -236,13 +236,13 @@ export default function ChatPanel({ convKey, path, role, name, image, note, acti
               <>
                 <span className="relative shrink-0"><Avatar name={name} image={image} size={42} /><OnlineDot online={peer?.online} /></span>
                 <span className="min-w-0 flex-1 text-left">
-                  <span className="block truncate text-[15px] font-semibold text-white">{name}</span>
+                  <span className="block truncate text-[15px] font-semibold text-fg">{name}</span>
                   <span className={cx("block truncate text-xs", theyType || peer?.online ? "font-semibold text-brand" : "text-muted")} aria-live="polite">{status}</span>
                 </span>
               </>
             );
             return onProfile ? (
-              <button type="button" onClick={onProfile} title={`About ${name}`} className="-my-1 -ml-1.5 flex min-w-0 max-w-full items-center gap-3 rounded-2xl py-1 pl-1.5 pr-4 transition-colors hover:bg-white/5">
+              <button type="button" onClick={onProfile} title={`About ${name}`} className="-my-1 -ml-1.5 flex min-w-0 max-w-full items-center gap-3 rounded-2xl py-1 pl-1.5 pr-4 transition-colors hover:bg-fg/5">
                 {person}
               </button>
             ) : (
@@ -265,7 +265,7 @@ export default function ChatPanel({ convKey, path, role, name, image, note, acti
           <div className="flex h-full flex-col justify-end gap-3 p-5">
             {error ? (
               <div className="m-auto max-w-sm text-center">
-                <p className="text-sm font-semibold text-white">{messageOf(error)}</p>
+                <p className="text-sm font-semibold text-fg">{messageOf(error)}</p>
                 <Button variant="secondary" size="sm" className="mt-4" onClick={chat.refresh}>Try again</Button>
               </div>
             ) : (
@@ -283,7 +283,7 @@ export default function ChatPanel({ convKey, path, role, name, image, note, acti
             {rows.length === 0 ? (
               <div className="flex flex-1 flex-col items-center justify-center text-center">
                 <Avatar name={name} image={image} size={72} />
-                <p className="mt-4 text-base font-semibold text-white">{group ? "No messages yet" : "Start the conversation"}</p>
+                <p className="mt-4 text-base font-semibold text-fg">{group ? "No messages yet" : "Start the conversation"}</p>
                 <p className="mt-1 max-w-xs text-sm leading-6 text-muted">{group ? `Say hello to ${who}. Members of the group read it in the app.` : `Say hello to ${who}. They get a notification and can answer from ${role === "admin" ? "the console or the app" : "the app"}.`}</p>
               </div>
             ) : null}
@@ -319,7 +319,7 @@ export default function ChatPanel({ convKey, path, role, name, image, note, acti
                       <p
                         className={cx(
                           "max-w-[min(78%,34rem)] whitespace-pre-wrap break-words px-3.5 py-2 text-sm leading-6",
-                          m.mine ? "bg-brand text-ink" : "bg-white/10 text-white",
+                          m.mine ? "bg-brand text-ink" : "bg-fg/10 text-fg",
                           m.mine
                             ? cx("rounded-l-2xl", startsRun ? "rounded-tr-2xl" : "rounded-tr-md", endsRun ? "rounded-br-2xl" : "rounded-br-md")
                             : cx("rounded-r-2xl", startsRun ? "rounded-tl-2xl" : "rounded-tl-md", endsRun ? "rounded-bl-2xl" : "rounded-bl-md"),
@@ -343,8 +343,8 @@ export default function ChatPanel({ convKey, path, role, name, image, note, acti
                       {m.state === "failed" ? (
                         <p className="mt-1 flex items-center gap-2 text-xs text-accent" role="alert">
                           <span className="font-semibold">Not sent{m.reason?.status >= 400 && m.reason.status < 500 && m.reason.status !== 429 ? `: ${messageOf(m.reason)}` : "."}</span>
-                          <button type="button" onClick={() => chat.retry(m.clientId)} className="font-semibold underline underline-offset-2 hover:text-white">Try again</button>
-                          <button type="button" onClick={() => chat.discard(m.clientId)} className="text-muted underline underline-offset-2 hover:text-white">Delete</button>
+                          <button type="button" onClick={() => chat.retry(m.clientId)} className="font-semibold underline underline-offset-2 hover:text-fg">Try again</button>
+                          <button type="button" onClick={() => chat.discard(m.clientId)} className="text-muted underline underline-offset-2 hover:text-fg">Delete</button>
                         </p>
                       ) : endsRun ? (
                         <p className="mx-1 mt-1 flex items-center gap-1.5 text-[11px] text-muted">
@@ -367,7 +367,7 @@ export default function ChatPanel({ convKey, path, role, name, image, note, acti
         )}
 
         {below > 0 ? (
-          <button type="button" onClick={toBottom} className="chat-pop absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-brand px-4 py-2 text-xs font-bold text-ink shadow-lg shadow-black/50">
+          <button type="button" onClick={toBottom} className="chat-pop absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-brand px-4 py-2 text-xs font-bold text-ink shadow-lg shadow-black/10">
             {below} new {below === 1 ? "message" : "messages"}
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
           </button>
@@ -392,7 +392,7 @@ export default function ChatPanel({ convKey, path, role, name, image, note, acti
                           write(text.trim() ? `${text.trimEnd()} ${q}` : q);
                           inputRef.current?.focus();
                         }}
-                        className="rounded-full border border-line bg-card-2 px-3.5 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-brand/40 hover:text-brand"
+                        className="rounded-full border border-line bg-card-2 px-3.5 py-1.5 text-xs font-medium text-fg-2 transition-colors hover:border-brand/40 hover:text-brand"
                       >
                         {q}
                       </button>
@@ -414,7 +414,7 @@ export default function ChatPanel({ convKey, path, role, name, image, note, acti
                     aria-pressed={showQuick}
                     aria-label="Quick replies"
                     title="Quick replies"
-                    className={cx("flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors", showQuick ? "border-brand/40 bg-brand/10 text-brand" : "border-line bg-card-2 text-muted hover:text-white")}
+                    className={cx("flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors", showQuick ? "border-brand/40 bg-brand/10 text-brand" : "border-line bg-card-2 text-muted hover:text-fg")}
                   >
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z" /></svg>
                   </button>
@@ -435,7 +435,7 @@ export default function ChatPanel({ convKey, path, role, name, image, note, acti
                   maxLength={maxLength}
                   rows={1}
                   placeholder={`Message ${who}`}
-                  className="min-h-11 flex-1 resize-none rounded-3xl border border-line bg-card-2 px-4 py-2.5 text-sm leading-6 text-white placeholder:text-muted focus:border-brand/60 focus:outline-none"
+                  className="min-h-11 flex-1 resize-none rounded-3xl border border-line bg-card-2 px-4 py-2.5 text-sm leading-6 text-fg placeholder:text-muted focus:border-brand/60 focus:outline-none"
                 />
                 <button
                   type="submit"

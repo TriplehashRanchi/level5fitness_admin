@@ -20,7 +20,7 @@ function Row({ label, children }) {
   return (
     <div className="grid gap-1 py-3 sm:grid-cols-[200px_1fr] sm:gap-4">
       <dt className="text-sm font-medium text-muted">{label}</dt>
-      <dd className="min-w-0 text-sm text-white">{children}</dd>
+      <dd className="min-w-0 text-sm text-fg">{children}</dd>
     </div>
   );
 }

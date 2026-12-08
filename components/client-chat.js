@@ -37,12 +37,12 @@ export default function ClientChat({ memberId, name, image }) {
         title="Chat"
         description={`Messages with ${who}. They see them in the app and get a notification.`}
         action={
-          <Link href={`/messages?with=${encodeURIComponent(memberId)}`} className="rounded-full border border-line bg-card-2 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:border-brand/40 hover:text-brand">
+          <Link href={`/messages?with=${encodeURIComponent(memberId)}`} className="rounded-full border border-line bg-card-2 px-3.5 py-1.5 text-xs font-semibold text-fg transition-colors hover:border-brand/40 hover:text-brand">
             Open in Messages
           </Link>
         }
       >
-        <div className="h-[32rem] overflow-hidden rounded-2xl border border-line bg-black/25">
+        <div className="h-[32rem] overflow-hidden rounded-2xl border border-line bg-card-2">
           {opened ? (
             <ChatPanel
               key={memberId}

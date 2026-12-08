@@ -6,7 +6,7 @@ import { useApi } from "@/lib/use-api";
 import { WEEKDAYS, WEEK_ORDER } from "@/lib/dates";
 import AdminOnly from "@/components/admin-only";
 import { ListTable, TwoLine } from "@/components/table";
-import { Alert, Badge, Button, Card, CardTitle, cx, EmptyState, Field, Input, Modal, PageHeader, PageSpinner, Select, SEG_WRAP, segClass } from "@/components/ui";
+import { Alert, Badge, Button, Card, CardTitle, cx, EmptyState, Field, Input, Modal, PageHeader, PageSpinner, Select, SEG_WRAP, segClass, Switch } from "@/components/ui";
 
 const LEVEL_LABEL = { beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced", all: "All levels" };
 const BLANK = { title: "", categorySlug: "", level: "beginner", durationMin: "30", kcalEstimate: "250", exerciseCount: "", focus: "", coach: "", icon: "dumbbell", isProgram: false, isActive: true };
@@ -169,14 +169,14 @@ function WorkoutsTab({ catalog, reload, say }) {
           </Field>
           <Field label="Focus (optional)" hint="e.g. Chest, Triceps"><Input value={form.focus} onChange={(e) => set("focus", e.target.value)} maxLength={80} /></Field>
           <Field label="Coach (optional)"><Input value={form.coach} onChange={(e) => set("coach", e.target.value)} maxLength={60} /></Field>
-          <label className="flex items-center gap-3 text-sm text-zinc-200">
-            <input type="checkbox" checked={form.isProgram} onChange={(e) => set("isProgram", e.target.checked)} className="h-4 w-4 accent-[#3ddc68]" />
-            Show under “Programs” on Home
-          </label>
-          <label className="flex items-center gap-3 text-sm text-zinc-200">
-            <input type="checkbox" checked={form.isActive} onChange={(e) => set("isActive", e.target.checked)} className="h-4 w-4 accent-[#3ddc68]" />
-            Visible to members
-          </label>
+          <div className="divide-y divide-line border-t border-line sm:col-span-2">
+            {[["isProgram", "Show under “Programs” on Home"], ["isActive", "Visible to members"]].map(([key, text]) => (
+              <div key={key} className="flex items-center justify-between gap-4 py-3.5 text-sm text-fg-2">
+                <span>{text}</span>
+                <Switch checked={form[key]} onChange={(on) => set(key, on)} label={text} />
+              </div>
+            ))}
+          </div>
         </form>
       </Modal>
     </>
@@ -257,7 +257,7 @@ function CategoriesTab({ catalog, reload, say }) {
         rows={catalog.categories}
         rowKey={(c) => c.slug}
         columns={[
-          { key: "name", header: "Category", sort: (c) => c.name, cell: (c) => <span className="font-semibold text-white">{c.name}</span> },
+          { key: "name", header: "Category", sort: (c) => c.name, cell: (c) => <span className="font-semibold text-fg">{c.name}</span> },
           { key: "workouts", header: "Workouts", align: "right", sort: (c) => counts[c.slug] ?? 0, cell: (c) => <span className="tabular-nums">{counts[c.slug] ?? 0}</span> },
         ]}
         noun="category"

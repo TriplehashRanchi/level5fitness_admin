@@ -1,3 +1,4 @@
+import AdminOnly from "@/components/admin-only";
 import View from "./view";
 
 export const metadata = { title: "Community" };
@@ -7,5 +8,5 @@ export const metadata = { title: "Community" };
 export const instant = false;
 
 export default function Page() {
-  return <View />;
+  return <AdminOnly><View /></AdminOnly>;
 }

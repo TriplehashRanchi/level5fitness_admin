@@ -14,7 +14,7 @@ import { Alert, Badge, Button, EmptyState, PageHeader, PageSpinner } from "@/com
 /** Where a client stands this week: no plan, on track (70%+), or behind. */
 function statusOf(c) {
   const percent = adherencePercent(c.done7, c.planned7);
-  if (percent == null) return { key: "noplan", percent, label: "No plan", tone: "warn", bar: "bg-white/20" };
+  if (percent == null) return { key: "noplan", percent, label: "No plan", tone: "warn", bar: "bg-fg/20" };
   if (percent >= 70) return { key: "good", percent, label: "On track", tone: "good", bar: "bg-good" };
   return { key: "behind", percent, label: "Falling behind", tone: "bad", bar: "bg-accent" };
 }

@@ -17,14 +17,12 @@ const NAV = [
   { href: "/clients", label: "Clients", group: "People", roles: ["dietitian"], icon: "M16 11a4 4 0 1 0-8 0M4 21a8 8 0 0 1 16 0" },
   { href: "/plans", label: "Plans", group: "People", roles: ["dietitian"], icon: "M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-3M9 2h6v4H9zM7 11l2 2 4-4M7 17h10" },
   { href: "/members", label: "Members", group: "People", roles: ["admin"], icon: "M17 20h5v-2a4 4 0 0 0-5-3.9M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM3 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2" },
-  { href: "/community", label: "Community", group: "People", roles: ["admin", "dietitian"], icon: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.6-3.5 3.3-5.5 6.5-5.5s5.9 2 6.5 5.5M17 11.5a2.8 2.8 0 1 0 0-5.6M18 14.6c2 .4 3.4 2 3.8 4.6" },
+  { href: "/community", label: "Community", group: "People", roles: ["admin"], icon: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.6-3.5 3.3-5.5 6.5-5.5s5.9 2 6.5 5.5M17 11.5a2.8 2.8 0 1 0 0-5.6M18 14.6c2 .4 3.4 2 3.8 4.6" },
   { href: "/dietitians", label: "Dietitians", group: "People", roles: ["admin"], icon: "M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z" },
   { href: "/workouts", label: "Workouts", group: "Gym", roles: ["admin"], icon: "M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12" },
   { href: "/foods", label: "Food library", group: "Gym", roles: ["admin"], icon: "M3 11h18M5 11a7 7 0 0 1 14 0M4 15h16l-1 4H5z" },
   { href: "/stories", label: "Testimonials", group: "Gym", roles: ["admin"], icon: "M4 5h16v11H9l-5 4zM8 9h8M8 12h5" },
-  { href: "/ai-planner", label: "AI planner", group: "Gym", roles: ["admin"], icon: "M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z" },
   { href: "/memberships", label: "Memberships", group: "Gym", roles: ["admin"], icon: "M15 5v2M15 11v2M15 17v2M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7a2 2 0 0 1 2-2z" },
-  { href: "/access-log", label: "Access log", group: "Safety", roles: ["admin"], icon: "M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6zM9 12l2 2 4-4" },
 ];
 
 function Icon({ d }) {
@@ -39,7 +37,7 @@ function Brand() {
   return (
     <Link href="/" aria-label="L5 Fitness home" className="flex items-center gap-2.5">
       <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-brand text-[13px] font-black text-ink">L5</span>
-      <span className="text-[13px] font-semibold tracking-[2px] text-white">FITNESS</span>
+      <span className="text-[13px] font-semibold tracking-[2px] text-fg">FITNESS</span>
     </Link>
   );
 }
@@ -77,12 +75,12 @@ function AccountMenu({ staff, onSignOut }) {
         aria-label={`Account: ${name}`}
         className={cx(
           "flex items-center gap-2.5 rounded-full border p-1 transition-colors lg:pr-3",
-          open ? "border-brand/40 bg-brand/10" : "border-line bg-card hover:border-white/20"
+          open ? "border-brand/40 bg-brand/10" : "border-line bg-card hover:border-fg/20"
         )}
       >
         <span className="flex shrink-0 rounded-full ring-2 ring-brand/40"><Avatar name={name} image={staff.image} size={32} /></span>
         <span className="hidden min-w-0 text-left lg:block">
-          <span className="block max-w-36 truncate text-sm font-semibold leading-tight text-white">{name}</span>
+          <span className="block max-w-36 truncate text-sm font-semibold leading-tight text-fg">{name}</span>
           <span className={cx("block text-[11px] font-semibold leading-tight", isAdmin ? "text-brand" : "text-sky")}>{isAdmin ? "Admin" : "Dietitian"}</span>
         </span>
         <span className={cx("hidden text-muted transition-transform lg:block", open && "rotate-180")}>
@@ -91,11 +89,11 @@ function AccountMenu({ staff, onSignOut }) {
       </button>
 
       {open ? (
-        <div role="menu" aria-label="Account" className="absolute right-0 top-full z-40 mt-2 w-64 rounded-2xl border border-line bg-card-2 p-2 shadow-2xl shadow-black/60">
+        <div role="menu" aria-label="Account" className="absolute right-0 top-full z-40 mt-2 w-64 rounded-2xl border border-line bg-card-2 p-2 shadow-2xl shadow-black/10">
           <div className="flex items-center gap-3 px-3 py-3">
             <Avatar name={name} image={staff.image} size={40} />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-bold text-white">{name}</p>
+              <p className="truncate text-sm font-bold text-fg">{name}</p>
               {staff.name && staff.email ? <p className="truncate text-xs text-muted">{staff.email}</p> : null}
               <div className="mt-1"><Badge tone={isAdmin ? "brand" : "sky"}>{isAdmin ? "Admin" : "Dietitian"}</Badge></div>
             </div>
@@ -137,7 +135,7 @@ function MessageToasts() {
   return (
     <div className="pointer-events-none fixed bottom-4 right-4 z-50 flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2" aria-live="polite">
       {toasts.map((t) => (
-        <div key={t.id} className="chat-pop pointer-events-auto flex items-start gap-3 rounded-2xl border border-brand/25 bg-card-2 p-3 shadow-2xl shadow-black/60">
+        <div key={t.id} className="chat-pop pointer-events-auto flex items-start gap-3 rounded-2xl border border-brand/25 bg-card-2 p-3 shadow-2xl shadow-black/10">
           <button
             type="button"
             onClick={() => {
@@ -148,12 +146,12 @@ function MessageToasts() {
           >
             <Avatar name={t.name} image={t.image} size={38} />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-semibold text-white">{t.name}</span>
-              <span className="mt-0.5 line-clamp-2 text-xs leading-5 text-zinc-300">{t.text}</span>
+              <span className="block truncate text-sm font-semibold text-fg">{t.name}</span>
+              <span className="mt-0.5 line-clamp-2 text-xs leading-5 text-fg-3">{t.text}</span>
               <span className="mt-1 block text-[11px] font-semibold text-brand">Reply</span>
             </span>
           </button>
-          <button type="button" onClick={() => dismiss(t.id)} aria-label="Dismiss" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-muted hover:bg-white/10 hover:text-white">
+          <button type="button" onClick={() => dismiss(t.id)} aria-label="Dismiss" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-muted hover:bg-fg/10 hover:text-fg">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
           </button>
         </div>
@@ -190,7 +188,7 @@ function Shell({ staff, children }) {
                     aria-current={active ? "page" : undefined}
                     className={cx(
                       "group relative flex h-9 items-center gap-3 rounded-lg px-3.5 text-sm font-medium transition-all duration-200 hover:translate-x-0.5",
-                      active ? "bg-gradient-to-r from-brand/40 via-brand/15 to-black text-white" : "text-zinc-300 hover:bg-gradient-to-r hover:from-white/15 hover:via-white/[0.05] hover:to-black hover:text-white"
+                      active ? "bg-gradient-to-r from-brand/40 via-brand/15 to-transparent text-fg" : "text-fg-3 hover:bg-gradient-to-r hover:from-fg/15 hover:via-fg/[0.05] hover:to-transparent hover:text-fg"
                     )}
                   >
                     <span className={cx("flex shrink-0 transition-colors duration-200", active ? "text-brand" : "group-hover:text-brand")}><Icon d={item.icon} /></span>
@@ -225,9 +223,9 @@ function Shell({ staff, children }) {
         <div className="shrink-0 space-y-3 border-t border-line px-4 py-4">
           {/* For the admin: the next thing that grows the gym's team. Left out on a short window, where the menu needs the room. */}
           {staff.role === "admin" ? (
-            <div className="rounded-2xl border border-white/10 bg-card-2 p-4 [@media(max-height:820px)]:hidden">
-              <p className="text-sm font-semibold text-white">Grow your team</p>
-              <p className="mt-1 text-xs leading-5 text-zinc-300">Invite a dietitian and give them members to look after.</p>
+            <div className="rounded-2xl border border-fg/10 bg-card-2 p-4 [@media(max-height:820px)]:hidden">
+              <p className="text-sm font-semibold text-fg">Grow your team</p>
+              <p className="mt-1 text-xs leading-5 text-fg-3">Invite a dietitian and give them members to look after.</p>
               <Link href="/dietitians" className={buttonClass("primary", "sm", "mt-3")}>Invite dietitian →</Link>
             </div>
           ) : null}
@@ -250,7 +248,7 @@ function Shell({ staff, children }) {
             <Link
               href="/messages"
               aria-label={total ? `Messages, ${total} unread` : "Messages"}
-              className="relative flex h-10 w-10 items-center justify-center rounded-full border border-line bg-card text-muted transition-colors hover:border-white/20 hover:text-white"
+              className="relative flex h-10 w-10 items-center justify-center rounded-full border border-line bg-card text-muted transition-colors hover:border-fg/20 hover:text-fg"
             >
               <Icon d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />
               {total ? (
@@ -310,7 +308,7 @@ export default function ConsoleGate({ children }) {
     return (
       <div className="flex min-h-screen items-center justify-center px-4">
         <div className="w-full max-w-md rounded-3xl border border-line bg-card p-8 text-center">
-          <h1 className="text-xl font-black text-white">No access</h1>
+          <h1 className="text-xl font-black text-fg">No access</h1>
           <p className="mt-2 text-sm text-muted">
             {staff?.disabled
               ? "Your dietitian account has been disabled."

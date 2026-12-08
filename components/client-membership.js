@@ -53,7 +53,7 @@ export default function ClientMembership({ memberId, membership, onChanged }) {
       {current ? (
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-3">
-            <p className="text-lg font-semibold text-white">{current.planName}</p>
+            <p className="text-lg font-semibold text-fg">{current.planName}</p>
             <Badge tone={current.daysLeft <= 14 ? "warn" : "good"}>{current.daysLeft} day{current.daysLeft === 1 ? "" : "s"} left</Badge>
             {current.cancelRequested ? <Badge tone="bad">Asked to cancel</Badge> : null}
           </div>
@@ -61,7 +61,7 @@ export default function ClientMembership({ memberId, membership, onChanged }) {
           {current.cancelRequested ? <Alert tone="warn">The client asked to cancel. Talk to them first: find out why, and whether a pause or a lighter plan would help.</Alert> : null}
         </div>
       ) : null}
-      {next ? <p className="mt-3 text-sm text-zinc-300">Next: {next.planName}, starting {dayText(next.startsOn)}.</p> : null}
+      {next ? <p className="mt-3 text-sm text-fg-3">Next: {next.planName}, starting {dayText(next.startsOn)}.</p> : null}
 
       <Modal
         open={modal === "assign"}

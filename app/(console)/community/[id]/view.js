@@ -7,16 +7,13 @@ import { api, messageOf } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useApi } from "@/lib/use-api";
 import { audienceSummary, CHAT_MODES, joinLabel, joinTone, mutedNow, mutedText, shortDate } from "@/lib/community";
-import CommunityForm from "@/components/community-form";
+import CommunityForm, { CommunityThumb } from "@/components/community-form";
 import { ListTable, PersonCell } from "@/components/table";
 import { Alert, Badge, Button, buttonClass, ConfirmDialog, cx, Field, Input, Modal, PageSpinner, SEG_WRAP, segClass, Select, Switch, Textarea } from "@/components/ui";
 
 const TABS = [
-  { id: "groups", label: "Groups" },
   { id: "members", label: "Members" },
-  { id: "requests", label: "Requests" },
-  { id: "invited", label: "Invited" },
-  { id: "invite", label: "Invite" },
+  { id: "groups", label: "Groups" },
   { id: "missions", label: "Missions" },
 ];
 /** How long a mute lasts. 0 = until someone unmutes them. */
@@ -42,8 +39,8 @@ function MissionStatus({ m }) {
   return <Badge tone="good">{m.daysLeft === 0 ? "Last day" : `${m.daysLeft} days left`}</Badge>;
 }
 
-/** Members who could be invited: the rules fit them (or everyone, when asked) and they are not in yet. */
-function InviteTab({ id, onInvited }) {
+/** The side panel for inviting members. */
+function InvitePanel({ id, open, onClose, onInvited }) {
   const [query, setQuery] = useState("");
   const [debounced, setDebounced] = useState("");
   const [everyone, setEveryone] = useState(false);
@@ -54,11 +51,17 @@ function InviteTab({ id, onInvited }) {
     const t = setTimeout(() => setDebounced(query.trim()), 300);
     return () => clearTimeout(t);
   }, [query]);
-  const { data, latest, error, refreshing, reload } = useApi(`/dietitian/community/${id}/candidates?q=${encodeURIComponent(debounced)}${everyone ? "&all=1" : ""}`);
+  const { data, latest, error, reload } = useApi(open ? `/dietitian/community/${id}/candidates?q=${encodeURIComponent(debounced)}${everyone ? "&all=1" : ""}` : null);
   const shown = data ?? latest;
   const rows = shown?.candidates ?? [];
   const toggle = (memberId) => setChosen((list) => (list.includes(memberId) ? list.filter((x) => x !== memberId) : [...list, memberId]));
-  const allOn = rows.length > 0 && rows.every((r) => chosen.includes(r.memberId));
+  const close = () => {
+    if (busy) return;
+    setChosen([]);
+    setQuery("");
+    setProblem(null);
+    onClose();
+  };
 
   const invite = async () => {
     setBusy(true);
@@ -66,6 +69,7 @@ function InviteTab({ id, onInvited }) {
     try {
       const { invited } = await api(`/dietitian/community/${id}/invite`, { method: "POST", body: { memberIds: chosen } });
       setChosen([]);
+      setQuery("");
       reload();
       onInvited(invited);
     } catch (e) {
@@ -75,45 +79,42 @@ function InviteTab({ id, onInvited }) {
     }
   };
 
-  const columns = [
-    {
-      key: "pick", header: <input type="checkbox" aria-label="Choose everyone shown" checked={allOn} onChange={() => setChosen(allOn ? [] : rows.map((r) => r.memberId))} className="h-4 w-4 accent-[#3ddc68]" />,
-      cell: (r) => <input type="checkbox" aria-label={`Choose ${r.name || r.email}`} checked={chosen.includes(r.memberId)} onChange={() => toggle(r.memberId)} className="h-4 w-4 accent-[#3ddc68]" />,
-    },
-    { key: "name", header: "Member", sort: (r) => r.name, cell: (r) => <PersonCell name={r.name} email={r.email} image={r.image} /> },
-    { key: "fits", header: "Rules", nowrap: true, sort: (r) => Number(r.fits), cell: (r) => (r.fits ? <Badge tone="good">Fits</Badge> : <Badge tone="warn">Outside the rules</Badge>) },
-  ];
-
   return (
-    <>
-      {error ? <div className="mb-4"><Alert>{messageOf(error)}</Alert></div> : null}
-      {problem ? <div className="mb-4"><Alert>{problem}</Alert></div> : null}
-      {!shown && !error ? <PageSpinner /> : null}
-      {shown ? (
-        <ListTable
-          label="Members to invite"
-          minWidth={640}
-          rows={rows}
-          rowKey={(r) => r.memberId}
-          columns={columns}
-          search={{ value: query, onChange: setQuery, placeholder: "Search name or email" }}
-          busy={refreshing}
-          toolbar={
-            <label className="flex items-center gap-2.5 text-sm text-zinc-300">
-              <Switch checked={everyone} onChange={setEveryone} label="Include members outside the rules" />
-              Include members outside the rules
-            </label>
-          }
-          action={<Button onClick={invite} disabled={!chosen.length} loading={busy}>{chosen.length ? `Invite ${chosen.length}` : "Invite"}</Button>}
-          onOpen={(r) => toggle(r.memberId)}
-          selected={(r) => chosen.includes(r.memberId)}
-          noun="member"
-          count={rows.length}
-          total={shown.total > rows.length ? shown.total : undefined}
-          empty={{ title: debounced ? "Nobody matches" : "Nobody to invite", text: everyone ? "Everyone is already in, invited or asked to join." : "Nobody else fits the rules. Switch on \"Include members outside the rules\" to see everyone." }}
-        />
-      ) : null}
-    </>
+    <Modal
+      open={open}
+      onClose={close}
+      title="Add people"
+      footer={
+        <>
+          <Button variant="secondary" onClick={close} disabled={busy}>Cancel</Button>
+          <Button onClick={invite} disabled={!chosen.length} loading={busy}>{chosen.length ? `Invite ${chosen.length}` : "Invite"}</Button>
+        </>
+      }
+    >
+      <div className="space-y-4">
+        <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name or email" aria-label="Search name or email" />
+        <div className="flex items-center justify-between gap-4 text-sm text-fg-3">
+          <span>Show all members, not only matching ones</span>
+          <Switch checked={everyone} onChange={setEveryone} label="Show all members" />
+        </div>
+        {error ? <Alert>{messageOf(error)}</Alert> : null}
+        {problem ? <Alert>{problem}</Alert> : null}
+        {!shown && !error ? <PageSpinner /> : null}
+        {shown && !rows.length ? <p className="py-6 text-center text-sm text-muted">{debounced ? "Nobody matches." : "Nobody to invite."}</p> : null}
+        <ul className="divide-y divide-line">
+          {rows.map((r) => (
+            <li key={r.memberId}>
+              <label className="flex cursor-pointer items-center gap-3 py-3">
+                <input type="checkbox" checked={chosen.includes(r.memberId)} onChange={() => toggle(r.memberId)} className="h-4 w-4 shrink-0 accent-[#15803d]" />
+                <span className="min-w-0 flex-1"><PersonCell name={r.name} email={r.email} image={r.image} /></span>
+                {r.fits ? null : <Badge tone="warn">Not matching</Badge>}
+              </label>
+            </li>
+          ))}
+        </ul>
+        {shown && shown.total > rows.length ? <p className="text-xs text-muted">Showing {rows.length} of {shown.total}. Search to find others.</p> : null}
+      </div>
+    </Modal>
   );
 }
 
@@ -124,7 +125,10 @@ function Community() {
   const isAdmin = staff.role === "admin";
   const { data, error, reload } = useApi(`/dietitian/community/${id}`);
   const { data: options } = useApi(isAdmin ? "/admin/cohorts/options" : null);
-  const [tab, setTab] = useState("groups");
+  const [tab, setTab] = useState("members");
+  // Which people are listed. Until one is picked: the requests if any are waiting, else the members.
+  const [picked, setPicked] = useState(null);
+  const [inviting, setInviting] = useState(false);
   const [notice, setNotice] = useState(null);
   const [problem, setProblem] = useState(null);
   const [busy, setBusy] = useState(null);
@@ -145,6 +149,7 @@ function Community() {
   const members = byStatus("active");
   const requests = byStatus("requested");
   const invited = byStatus("invited");
+  const show = picked ?? (requests.length ? "requests" : "joined");
 
   /** Runs a change, says how it went, and reads the community again. */
   const act = async (key, fn, done) => {
@@ -216,7 +221,7 @@ function Community() {
       key: "name", header: "Group",
       cell: (g) => (
         <div className="max-w-md">
-          <p className="truncate font-semibold text-white">{g.name}</p>
+          <p className="truncate font-semibold text-fg">{g.name}</p>
           {g.description ? <p className="truncate text-xs text-muted">{g.description}</p> : null}
         </div>
       ),
@@ -240,36 +245,46 @@ function Community() {
       cell: (g) => (
         <span className="inline-flex gap-2" onClick={(e) => e.stopPropagation()}>
           <Link href={`/messages?with=${encodeURIComponent(`group:${g.id}`)}`} className={buttonClass("secondary", "sm")}>Open chat</Link>
-          <Button size="sm" variant="secondary" onClick={() => setGroup({ id: g.id, name: g.name, description: g.description ?? "", chatMode: g.chatMode })}>Edit</Button>
         </span>
       ),
     },
   ];
   const missionColumns = [
-    { key: "title", header: "Mission", sort: (m) => m.title, cell: (m) => <div className="max-w-sm"><p className="truncate font-semibold text-white">{m.title}</p>{m.description ? <p className="truncate text-xs text-muted">{m.description}</p> : null}</div> },
+    { key: "title", header: "Mission", sort: (m) => m.title, cell: (m) => <div className="max-w-sm"><p className="truncate font-semibold text-fg">{m.title}</p>{m.description ? <p className="truncate text-xs text-muted">{m.description}</p> : null}</div> },
     { key: "goal", header: "Goal", nowrap: true, cell: (m) => `${m.goal.toLocaleString()} ${m.unit}` },
     { key: "dates", header: "Dates", nowrap: true, sort: (m) => m.startsOn, cell: (m) => `${shortDate(m.startsOn)} – ${shortDate(m.endsOn)}` },
     { key: "joined", header: "Joined", nowrap: true, align: "right", sort: (m) => m.joined, cell: (m) => m.joined },
     { key: "status", header: "Status", nowrap: true, cell: (m) => <MissionStatus m={m} /> },
   ];
 
-  const counts = { groups: groups.length, members: members.length, requests: requests.length, invited: invited.length, missions: data.missions.length };
+  const counts = { groups: groups.length, members: members.length, missions: data.missions.length };
+  // The same toolbar over the three lists of people.
+  const peopleBar = {
+    filters: {
+      value: show, onChange: setPicked, label: "Show",
+      options: [{ id: "joined", label: "Joined", count: members.length }, { id: "requests", label: "Requests", count: requests.length }, { id: "invited", label: "Invited", count: invited.length }],
+    },
+    action: <Button onClick={() => setInviting(true)}>Add people</Button>,
+  };
 
   return (
     <>
-      <Link href="/community" className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-white">
+      <Link href="/community" className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-fg">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
         Community
       </Link>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">{c.name}</h1>
+        <div className="flex min-w-0 items-center gap-4">
+          <CommunityThumb community={c} size={64} />
+          <div className="min-w-0">
+          <h1 className="text-2xl font-semibold tracking-tight text-fg sm:text-3xl">{c.name}</h1>
           <div className="mt-2.5 flex flex-wrap items-center gap-2 text-sm text-muted">
             <Badge tone={joinTone(c.joinMode)}>{joinLabel(c.joinMode)}</Badge>
             {!c.active ? <Badge>Off</Badge> : null}
             <span className="tabular-nums">{c.members}{c.capacity ? ` / ${c.capacity}` : ""} {c.members === 1 ? "member" : "members"}</span>
             <span aria-hidden="true">·</span>
             <span className="max-w-xl truncate" title={audienceSummary(c.audience, names)}>{audienceSummary(c.audience, names)}</span>
+          </div>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -281,7 +296,7 @@ function Community() {
         {TABS.map((t) => (
           <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => { setTab(t.id); setNotice(null); setProblem(null); }} className={segClass(tab === t.id)}>
             {t.label}
-            {counts[t.id] ? <span className={cx("ml-1.5 tabular-nums", t.id === "requests" && tab !== t.id ? "text-warn" : "opacity-70")}>{counts[t.id]}</span> : null}
+            {counts[t.id] ? <span className="ml-1.5 tabular-nums opacity-70">{counts[t.id]}</span> : null}
           </button>
         ))}
       </div>
@@ -293,27 +308,37 @@ function Community() {
         <ListTable label="Groups" minWidth={820} rows={groups} rowKey={(g) => g.id} columns={groupColumns} noun="group"
           action={<Button onClick={() => setGroup(BLANK_GROUP)}>New group</Button>}
           onOpen={(g) => setGroup({ id: g.id, name: g.name, description: g.description ?? "", chatMode: g.chatMode })}
-          empty={{ title: "No groups yet", text: "Members talk inside groups. Add one, like \"General\" for everyone or \"Announcements\" for the team only." }} />
+          empty={{ title: "No groups yet", text: "The community already has its own chat in Messages. Add a group only for a separate chat." }} />
       ) : null}
-      {tab === "members" ? (
-        <ListTable label="Members" minWidth={760} rows={members} rowKey={(p) => p.memberId} columns={memberColumns} defaultSort="name" noun="member" onOpen={setPerson}
-          empty={{ title: "No members yet", text: c.joinMode === "invite" ? "Invite people from the Invite tab." : "Members the rules fit can find and join it in the app." }} />
+      {tab === "members" && show === "joined" ? (
+        <ListTable {...peopleBar} label="Members" minWidth={760} rows={members} rowKey={(p) => p.memberId} columns={memberColumns} defaultSort="name" noun="member" onOpen={setPerson}
+          empty={{ title: "No members yet", text: c.joinMode === "invite" ? "Use Add people to invite them." : "Members the rules fit can find and join it in the app." }} />
       ) : null}
-      {tab === "requests" ? (
-        <ListTable label="Requests" minWidth={760} rows={requests} rowKey={(p) => p.memberId} columns={requestColumns} defaultSort="since" noun="request"
+      {tab === "members" && show === "requests" ? (
+        <ListTable {...peopleBar} label="Requests" minWidth={760} rows={requests} rowKey={(p) => p.memberId} columns={requestColumns} defaultSort="since" noun="request"
           empty={{ title: "No requests waiting", text: c.joinMode === "request" ? "When someone asks to join, they wait here for you." : "People join this community without asking." }} />
       ) : null}
-      {tab === "invited" ? (
-        <ListTable label="Invited" minWidth={760} rows={invited} rowKey={(p) => p.memberId} columns={invitedColumns} defaultSort="-since" noun="invitation"
+      {tab === "members" && show === "invited" ? (
+        <ListTable {...peopleBar} label="Invited" minWidth={760} rows={invited} rowKey={(p) => p.memberId} columns={invitedColumns} defaultSort="-since" noun="invitation"
           empty={{ title: "No invitations open", text: "Invitations that were not answered yet show here." }} />
       ) : null}
-      {tab === "invite" ? <InviteTab id={id} onInvited={(n) => { setNotice(n ? `${n} ${n === 1 ? "person was" : "people were"} invited. They see it in the app.` : "Nobody new to invite."); reload(); }} /> : null}
       {tab === "missions" ? (
         <ListTable label="Missions" minWidth={820} rows={data.missions} rowKey={(m) => m.id} columns={missionColumns} defaultSort="-dates" noun="mission"
           action={<Button onClick={() => setMission(BLANK_MISSION)}>New mission</Button>}
           onOpen={(m) => setMission({ id: m.id, title: m.title, description: m.description ?? "", metric: m.metric, goal: String(m.goal), startsOn: m.startsOn, endsOn: m.endsOn, active: m.active })}
           empty={{ title: "No missions yet", text: "A mission counts something everyone does (steps, days trained…) between two dates, with a leaderboard." }} />
       ) : null}
+
+      <InvitePanel
+        id={id}
+        open={inviting}
+        onClose={() => setInviting(false)}
+        onInvited={(n) => {
+          setInviting(false);
+          setNotice(n ? `${n} ${n === 1 ? "person was" : "people were"} invited. They see it in the app.` : "Nobody new to invite.");
+          reload();
+        }}
+      />
 
       {/* One member: mute for a while, unmute, or take them out. */}
       <Modal
@@ -326,7 +351,7 @@ function Community() {
           <div className="space-y-5">
             <p className="text-sm text-muted">{person.name}{person.email ? ` · ${person.email}` : ""} · joined {shortDate(person.joinedAt)}</p>
             <div className="space-y-2">
-              <p className="text-sm font-semibold text-zinc-200">{mutedNow(person.mutedUntil) ? mutedText(person.mutedUntil) : "Mute"}</p>
+              <p className="text-sm font-semibold text-fg-2">{mutedNow(person.mutedUntil) ? mutedText(person.mutedUntil) : "Mute"}</p>
               <p className="text-xs text-muted">A muted member still reads every group but cannot write in any.</p>
               <div className="flex flex-wrap gap-2 pt-1">
                 {mutedNow(person.mutedUntil) ? (
@@ -337,7 +362,7 @@ function Community() {
               </div>
             </div>
             <div className="space-y-2 border-t border-line pt-4">
-              <p className="text-sm font-semibold text-zinc-200">Remove from the community</p>
+              <p className="text-sm font-semibold text-fg-2">Remove from the community</p>
               <p className="text-xs text-muted">They leave its groups and missions. They can join again if the rules allow it.</p>
               <Button size="sm" variant="danger" onClick={() => setRemoving(person)}>Remove</Button>
             </div>
@@ -455,7 +480,7 @@ function GroupForm({ group, base, onClose, onDone }) {
             <Field label="Name"><Input value={form.name} onChange={(e) => set("name", e.target.value)} maxLength={40} required autoFocus placeholder="Recipes" /></Field>
             <Field label="What it is for (optional)"><Textarea rows={2} value={form.description} onChange={(e) => set("description", e.target.value)} maxLength={200} placeholder="Share what you cooked today" /></Field>
             <div className="space-y-2">
-              <p className="text-sm font-semibold text-zinc-200">Who can write</p>
+              <p className="text-sm font-semibold text-fg-2">Who can write</p>
               <div className={SEG_WRAP} role="radiogroup" aria-label="Who can write">
                 {CHAT_MODES.map((m) => (
                   <button key={m.id} type="button" role="radio" aria-checked={form.chatMode === m.id} onClick={() => set("chatMode", m.id)} className={segClass(form.chatMode === m.id)}>{m.label}</button>
@@ -535,7 +560,7 @@ function MissionForm({ mission, metrics, base, onClose, onSaved }) {
           </div>
           <div className="flex items-center justify-between gap-4">
             <div>
-              <p className="text-sm font-semibold text-zinc-200">Active</p>
+              <p className="text-sm font-semibold text-fg-2">Active</p>
               <p className="text-xs text-muted">Switched off, members do not see it.</p>
             </div>
             <Switch checked={form.active} onChange={(v) => set("active", v)} label="Active" />

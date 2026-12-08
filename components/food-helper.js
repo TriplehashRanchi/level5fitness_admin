@@ -41,8 +41,8 @@ export default function FoodHelper({ onPick, preferred }) {
             const local = preferred && f.names[preferred] && preferred !== "en" ? f.names[preferred] : LANGS.map((l) => f.names[l]).find(Boolean);
             return (
               <li key={f.id}>
-                <button type="button" onClick={() => { onPick(foodItem(f)); setQ(""); }} className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-white/5">
-                  <span className="min-w-0 flex-1"><span className="font-medium text-white">{f.names.en}</span>{local ? <span className="ml-2 text-muted">{local}</span> : null}</span>
+                <button type="button" onClick={() => { onPick(foodItem(f)); setQ(""); }} className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-fg/5">
+                  <span className="min-w-0 flex-1"><span className="font-medium text-fg">{f.names.en}</span>{local ? <span className="ml-2 text-muted">{local}</span> : null}</span>
                   <span className="shrink-0 text-xs tabular-nums text-muted">{portion.kcal[0]}–{portion.kcal[1]} kcal</span>
                 </button>
               </li>

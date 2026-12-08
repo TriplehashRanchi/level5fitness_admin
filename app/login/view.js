@@ -51,16 +51,16 @@ export default function LoginPage() {
     <main className="grid min-h-screen lg:grid-cols-[1.15fr_1fr]">
       <aside className="relative hidden overflow-hidden lg:block">
         <Image src="/images/gym-1.jpg" alt="" fill priority sizes="(min-width: 1024px) 55vw, 0px" className="object-cover object-[50%_18%]" />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/55 to-ink/20" />
-        <div className="absolute inset-0 bg-gradient-to-r from-ink/70 via-transparent to-ink" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/55 to-black/20" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-transparent to-transparent" />
         <div className="relative flex h-full flex-col justify-between p-12 xl:p-16">
-          <Link href="/" className="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-black/30 px-4 py-2 text-xs text-zinc-200 backdrop-blur hover:text-brand"><ConsoleIcon name="arrow" size={15} className="rotate-180" />Back to L5 Fitness</Link>
+          <Link href="/" className="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-black/30 px-4 py-2 text-xs text-zinc-200 backdrop-blur hover:text-[#5fe884]"><ConsoleIcon name="arrow" size={15} className="rotate-180" />Back to L5 Fitness</Link>
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[3px] text-brand">Your team workspace</p>
-            <h2 className="mt-5 text-5xl font-medium leading-[1.1] tracking-[-2px] text-white xl:text-6xl">A stronger gym.<br /><span className="text-brand">Starts with you.</span></h2>
+            <p className="text-[10px] font-semibold uppercase tracking-[3px] text-[#5fe884]">Your team workspace</p>
+            <h2 className="mt-5 text-5xl font-medium leading-[1.1] tracking-[-2px] text-white xl:text-6xl">A stronger gym.<br /><span className="text-[#5fe884]">Starts with you.</span></h2>
             <p className="mt-6 max-w-md text-sm leading-7 text-zinc-300">The people, plans and everyday details. Everything you need to help your members move forward.</p>
             <div className="mt-9 grid max-w-xl gap-3 sm:grid-cols-3">
-              {[{ icon: "members", label: "Members and team, connected" }, { icon: "plan", label: "Personal plans, clear progress" }, { icon: "shield", label: "Access by staff role" }].map((item) => <div key={item.label} className="rounded-2xl border border-white/12 bg-black/35 p-4 backdrop-blur-md"><ConsoleIcon name={item.icon} size={18} className="text-brand" /><p className="mt-3 text-xs leading-5 text-zinc-200">{item.label}</p></div>)}
+              {[{ icon: "members", label: "Members and team, connected" }, { icon: "plan", label: "Personal plans, clear progress" }, { icon: "shield", label: "Access by staff role" }].map((item) => <div key={item.label} className="rounded-2xl border border-white/12 bg-black/35 p-4 backdrop-blur-md"><ConsoleIcon name={item.icon} size={18} className="text-[#5fe884]" /><p className="mt-3 text-xs leading-5 text-zinc-200">{item.label}</p></div>)}
             </div>
           </div>
         </div>
@@ -70,11 +70,11 @@ export default function LoginPage() {
       <div className="relative mx-auto w-full max-w-md">
         <div className="mb-8 flex items-center justify-center gap-3">
           <span className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-brand text-lg font-black text-ink">L5</span>
-          <span className="text-lg font-black tracking-[4px] text-white">FITNESS</span>
+          <span className="text-lg font-black tracking-[4px] text-fg">FITNESS</span>
         </div>
 
-        <div className="rounded-3xl border border-white/10 bg-card/90 p-6 shadow-2xl shadow-black/40 backdrop-blur sm:p-8">
-          <h1 className="text-3xl font-semibold tracking-tight text-white">Welcome to your workspace</h1>
+        <div className="rounded-3xl border border-fg/10 bg-card/90 p-6 shadow-2xl shadow-black/10 backdrop-blur sm:p-8">
+          <h1 className="text-3xl font-semibold tracking-tight text-fg">Welcome to your workspace</h1>
           <p className="mt-3 text-sm leading-6 text-muted">Sign in with your invited staff account to continue.</p>
 
           <div className="mt-7 space-y-4">
@@ -150,7 +150,7 @@ export default function LoginPage() {
                       run(() => signInWithEmail(email, password));
                     }}
                   >
-                    <p className="text-xs font-semibold uppercase tracking-wider text-amber-300">Developer sign-in (not for production)</p>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-amber-700">Developer sign-in (not for production)</p>
                     <Field label="Email">
                       <Input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
                     </Field>

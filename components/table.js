@@ -24,7 +24,7 @@ export function DataTable({ label, minWidth = 720, toolbar, footer, children }) 
   return (
     <div data-list className={cx("border-y border-line", BLEED)}>
       {toolbar ? <div className={cx("flex flex-wrap items-center gap-3 border-b border-line py-4", GUTTER)}>{toolbar}</div> : null}
-      <div className="overflow-x-auto">
+      <div className="@container overflow-x-auto">
         <table aria-label={label} className={cx("w-full border-collapse text-left text-sm", EDGE_CELLS)} style={{ minWidth }}>
           {children}
         </table>
@@ -61,7 +61,7 @@ export function Th({ children, align = "left", sort, label, className }) {
         type="button"
         onClick={sort.toggle}
         title={`Sort by ${typeof children === "string" ? children.toLowerCase() : "this column"}`}
-        className={cx("inline-flex items-center gap-1.5 font-medium transition-colors hover:text-white", sort.active && "text-white", align === "right" && "flex-row-reverse")}
+        className={cx("inline-flex items-center gap-1.5 font-medium transition-colors hover:text-fg", sort.active && "text-fg", align === "right" && "flex-row-reverse")}
       >
         {children}
         <svg width="10" height="12" viewBox="0 0 10 12" fill="currentColor" aria-hidden="true">
@@ -82,7 +82,7 @@ export function Tr({ selected, dim, onOpen, children }) {
   return (
     <tr
       onClick={onOpen ? (e) => { if (!e.target.closest("a, button, select, input, label")) onOpen(); } : undefined}
-      className={cx("transition-colors", selected ? "bg-brand/[0.07]" : "hover:bg-white/[0.04]", onOpen && "cursor-pointer", dim && "opacity-55 hover:opacity-100")}
+      className={cx("transition-colors", selected ? "bg-brand/[0.07]" : "hover:bg-fg/[0.04]", onOpen && "cursor-pointer", dim && "opacity-55 hover:opacity-100")}
     >
       {children}
     </tr>
@@ -91,7 +91,7 @@ export function Tr({ selected, dim, onOpen, children }) {
 
 export function Td({ align = "left", muted, nowrap, className, children }) {
   return (
-    <td className={cx("px-5 py-4 align-middle", align === "right" ? "text-right" : align === "center" ? "text-center" : "", muted ? "text-muted" : "text-zinc-200", nowrap && "whitespace-nowrap", className)}>
+    <td className={cx("px-5 py-4 align-middle", align === "right" ? "text-right" : align === "center" ? "text-center" : "", muted ? "text-muted" : "text-fg-2", nowrap && "whitespace-nowrap", className)}>
       {children}
     </td>
   );
@@ -102,7 +102,7 @@ export function EmptyRow({ colSpan, title, children, action }) {
   return (
     <tr>
       <td colSpan={colSpan} className="px-5 py-14 text-center">
-        <p className="text-sm font-semibold text-white">{title}</p>
+        <p className="text-sm font-semibold text-fg">{title}</p>
         {children ? <p className="mx-auto mt-1 max-w-md text-xs leading-5 text-muted">{children}</p> : null}
         {action ? <div className="mt-4">{action}</div> : null}
       </td>
@@ -118,9 +118,9 @@ export function PersonCell({ name, email, image, sub, href }) {
       <Avatar name={title} image={image} size={36} />
       <div className="min-w-0">
         {href ? (
-          <Link href={href} className="block max-w-64 truncate font-semibold text-white hover:text-brand hover:underline">{title}</Link>
+          <Link href={href} className="block max-w-64 truncate font-semibold text-fg hover:text-brand hover:underline">{title}</Link>
         ) : (
-          <p className="max-w-64 truncate font-semibold text-white">{title}</p>
+          <p className="max-w-64 truncate font-semibold text-fg">{title}</p>
         )}
         <p className="max-w-64 truncate text-xs text-muted">{sub ?? email}</p>
       </div>
@@ -132,7 +132,7 @@ export function PersonCell({ name, email, image, sub, href }) {
 export function TwoLine({ main, note }) {
   return (
     <>
-      <span className="block font-medium text-white">{main}</span>
+      <span className="block font-medium text-fg">{main}</span>
       {note ? <span className="block text-xs text-muted">{note}</span> : null}
     </>
   );
@@ -146,11 +146,11 @@ export function MeterCell({ percent, text, note, tone = "bg-brand", label }) {
   const width = Math.max(0, Math.min(100, percent ?? 0));
   return (
     <div className="flex min-w-36 items-center gap-3">
-      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={width}>
+      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-fg/10" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={width}>
         <div className={cx("h-full rounded-full", tone)} style={{ width: `${width}%` }} />
       </div>
       <span className="w-20 shrink-0 whitespace-nowrap text-xs tabular-nums">
-        <span className="font-semibold text-white">{text ?? (percent == null ? "–" : `${percent}%`)}</span>
+        <span className="font-semibold text-fg">{text ?? (percent == null ? "–" : `${percent}%`)}</span>
         {note ? <span className="ml-1.5 text-muted">{note}</span> : null}
       </span>
     </div>
@@ -171,10 +171,10 @@ export function SearchBox({ value, onChange, placeholder = "Search", label, clas
         placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-10 w-full rounded-full border border-white/10 bg-gradient-to-b from-[#1c1c1c] to-[#141414] pl-11 pr-10 text-sm text-white placeholder:text-zinc-500 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] transition-colors hover:border-white/20 focus:border-brand/70 focus:shadow-[0_0_0_3px_rgba(61,220,104,0.15)] [&::-webkit-search-cancel-button]:hidden"
+        className="h-10 w-full rounded-full border border-fg/10 bg-gradient-to-b from-[#ffffff] to-[#fbfdfc] pl-11 pr-10 text-sm text-fg placeholder:text-fg-4 shadow-[0_1px_2px_rgba(16,40,26,0.04)] transition-colors hover:border-fg/20 focus:border-brand/70 focus:shadow-[0_0_0_3px_rgba(21,128,61,0.15)] [&::-webkit-search-cancel-button]:hidden"
       />
       {value ? (
-        <button type="button" onClick={() => onChange("")} aria-label="Clear search" className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-muted hover:bg-white/10 hover:text-white">
+        <button type="button" onClick={() => onChange("")} aria-label="Clear search" className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-muted hover:bg-fg/10 hover:text-fg">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       ) : null}
@@ -323,7 +323,7 @@ export function ListTable({
         {sorted.map((row) => (
           <Tr key={rowKey(row)} onOpen={onOpen ? () => onOpen(row) : undefined} selected={selected?.(row)} dim={dim?.(row)}>
             {columns.map((c) => (
-              <Td key={c.key} align={c.align} nowrap={c.nowrap} muted={c.muted}>{c.cell(row)}</Td>
+              <Td key={c.key} align={c.align} nowrap={c.nowrap} muted={c.muted} className={c.className}>{c.cell(row)}</Td>
             ))}
           </Tr>
         ))}

@@ -18,7 +18,7 @@ const TABS = [
 function Step({ n, children, action }) {
   return (
     <div className="mb-3 flex items-center justify-between gap-3">
-      <h3 className="flex items-center gap-2.5 text-sm font-semibold text-white">
+      <h3 className="flex items-center gap-2.5 text-sm font-semibold text-fg">
         <span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand text-xs font-bold text-ink">{n}</span>
         {children}
       </h3>
@@ -140,7 +140,7 @@ export default function GroupPlanDialog({ clients, initial = [], onClose }) {
             <ul className="divide-y divide-line rounded-2xl border border-line">
               {failed.map((r) => (
                 <li key={r.id} className="flex items-start justify-between gap-4 px-4 py-3 text-sm">
-                  <span className="font-semibold text-white">{nameOf(r.id)}</span>
+                  <span className="font-semibold text-fg">{nameOf(r.id)}</span>
                   <span className="text-right text-accent">{r.text}</span>
                 </li>
               ))}
@@ -156,16 +156,16 @@ export default function GroupPlanDialog({ clients, initial = [], onClose }) {
               <label className="relative mb-2 block">
                 <span className="sr-only">Search clients</span>
                 <svg className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></svg>
-                <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search clients" className="w-full rounded-full border border-line bg-card-2 py-2 pl-9 pr-3 text-sm text-white placeholder:text-muted focus:border-brand/60 focus:outline-none" />
+                <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search clients" className="w-full rounded-full border border-line bg-card-2 py-2 pl-9 pr-3 text-sm text-fg placeholder:text-muted focus:border-brand/60 focus:outline-none" />
               </label>
             ) : null}
             <ul className="chat-scroll max-h-56 space-y-1 overflow-y-auto">
               {shown.map((c) => (
                 <li key={c.id}>
-                  <label className={cx("flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors", picked.has(c.id) ? "border-brand/40 bg-brand/10" : "border-line hover:bg-white/5")}>
+                  <label className={cx("flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors", picked.has(c.id) ? "border-brand/40 bg-brand/10" : "border-line hover:bg-fg/5")}>
                     <input type="checkbox" checked={picked.has(c.id)} onChange={() => toggle(c.id)} className="h-4 w-4 shrink-0 accent-brand" />
                     <Avatar name={c.name || c.email} image={c.image} size={30} />
-                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-white">{c.name || c.email}</span>
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-fg">{c.name || c.email}</span>
                   </label>
                 </li>
               ))}

@@ -26,7 +26,7 @@ export default function WorkoutPicker({ onPick, chosen }) {
   }, [q, data]);
 
   if (!data) return <p className="text-xs text-muted">Loading saved workouts…</p>;
-  if (data.workouts.length === 0) return <p className="rounded-xl bg-white/[0.04] px-3.5 py-2.5 text-xs text-muted">No saved workouts yet. Write a new one below.</p>;
+  if (data.workouts.length === 0) return <p className="rounded-xl bg-fg/[0.04] px-3.5 py-2.5 text-xs text-muted">No saved workouts yet. Write a new one below.</p>;
   return (
     <div>
       <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search saved workouts" aria-label="Search saved workouts" />
@@ -37,9 +37,9 @@ export default function WorkoutPicker({ onPick, chosen }) {
               <button
                 type="button"
                 onClick={() => onPick(workoutItem(w))}
-                className={`w-full rounded-2xl border px-4 py-3 text-left transition-colors ${chosen === w.title ? "border-brand/50 bg-brand/10" : "border-white/10 bg-card-2 hover:border-white/25"}`}
+                className={`w-full rounded-2xl border px-4 py-3 text-left transition-colors ${chosen === w.title ? "border-brand/50 bg-brand/10" : "border-fg/10 bg-card-2 hover:border-fg/25"}`}
               >
-                <span className="block truncate text-sm font-semibold text-white">{w.title}</span>
+                <span className="block truncate text-sm font-semibold text-fg">{w.title}</span>
                 <span className="mt-0.5 block truncate text-xs text-muted">{w.durationMin} min · {w.kcal} kcal{w.focus ? ` · ${w.focus}` : ""}</span>
               </button>
             </li>

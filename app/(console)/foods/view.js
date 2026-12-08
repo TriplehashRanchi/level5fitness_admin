@@ -64,10 +64,10 @@ function Foods() {
   };
 
   const columns = [
-    { key: "name", header: "Food", sort: (f) => f.names.en, cell: (f) => <div><p className="font-medium text-white">{f.names.en}</p><p className="max-w-xs truncate text-xs text-muted">{["ml", "ta", "kn", "te"].map((l) => f.names[l]).filter(Boolean).join(" · ")}</p></div> },
-    { key: "category", header: "Kind", nowrap: true, sort: (f) => f.category, cell: (f) => <span className="capitalize text-zinc-300">{nice(f.category)}</span> },
+    { key: "name", header: "Food", sort: (f) => f.names.en, cell: (f) => <div><p className="font-medium text-fg">{f.names.en}</p><p className="max-w-xs truncate text-xs text-muted">{["ml", "ta", "kn", "te"].map((l) => f.names[l]).filter(Boolean).join(" · ")}</p></div> },
+    { key: "category", header: "Kind", nowrap: true, sort: (f) => f.category, cell: (f) => <span className="capitalize text-fg-3">{nice(f.category)}</span> },
     { key: "diet", header: "Diet", nowrap: true, sort: (f) => f.diet, cell: (f) => <Badge tone={f.diet === "veg" ? "good" : f.diet === "egg" ? "warn" : "bad"}>{nice(f.diet)}</Badge> },
-    { key: "range", header: "Per portion", nowrap: true, sort: (f) => f.portions[0].kcal[0], cell: (f) => <span className="tabular-nums text-zinc-200">{f.portions[0].kcal[0]}–{f.portions[0].kcal[1]} kcal</span> },
+    { key: "range", header: "Per portion", nowrap: true, sort: (f) => f.portions[0].kcal[0], cell: (f) => <span className="tabular-nums text-fg-2">{f.portions[0].kcal[0]}–{f.portions[0].kcal[1]} kcal</span> },
     { key: "status", header: "Status", nowrap: true, cell: (f) => (f.active ? <Badge tone="good">Offered</Badge> : <Badge tone="neutral">Hidden</Badge>) },
   ];
 
@@ -101,13 +101,13 @@ function Foods() {
               <Field label="Diet"><Select value={editing.diet} onChange={(e) => set({ diet: e.target.value })}>{data.diets.map((c) => <option key={c} value={c}>{nice(c)}</option>)}</Select></Field>
             </div>
             <div className="flex flex-wrap gap-6">
-              <div className="flex items-center gap-3 text-sm text-zinc-200"><Switch checked={editing.oilMatters} onChange={(v) => set({ oilMatters: v })} label="Oil changes the estimate" />Oil changes the estimate</div>
-              <div className="flex items-center gap-3 text-sm text-zinc-200"><Switch checked={editing.coconutMatters} onChange={(v) => set({ coconutMatters: v })} label="Coconut changes the estimate" />Coconut changes the estimate</div>
-              <div className="flex items-center gap-3 text-sm text-zinc-200"><Switch checked={editing.active} onChange={(v) => set({ active: v })} label="Offered to members" />Offered to members</div>
+              <div className="flex items-center gap-3 text-sm text-fg-2"><Switch checked={editing.oilMatters} onChange={(v) => set({ oilMatters: v })} label="Oil changes the estimate" />Oil changes the estimate</div>
+              <div className="flex items-center gap-3 text-sm text-fg-2"><Switch checked={editing.coconutMatters} onChange={(v) => set({ coconutMatters: v })} label="Coconut changes the estimate" />Coconut changes the estimate</div>
+              <div className="flex items-center gap-3 text-sm text-fg-2"><Switch checked={editing.active} onChange={(v) => set({ active: v })} label="Offered to members" />Offered to members</div>
             </div>
 
             <div>
-              <h3 className="mb-2 text-sm font-semibold text-zinc-200">Portions</h3>
+              <h3 className="mb-2 text-sm font-semibold text-fg-2">Portions</h3>
               <div className="space-y-3">
                 {editing.portions.map((p, i) => (
                   <div key={i} className="grid gap-3 rounded-2xl border border-line bg-card-2/60 p-4 sm:grid-cols-[1fr_1fr_repeat(4,80px)_auto] sm:items-end">

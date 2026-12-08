@@ -68,15 +68,15 @@ export default function ApplyPlan({ clientId, onApplied }) {
         footer={<><Button variant="secondary" onClick={close} disabled={busy}>Cancel</Button><Button onClick={add} loading={busy} disabled={!picked}>Add to client</Button></>}
       >
         {!data ? <p className="text-sm text-muted">Loading your plans…</p> : data.plans.length === 0 ? (
-          <p className="rounded-xl bg-white/[0.04] px-4 py-3 text-sm text-muted">You have no saved plans yet. <Link href="/plans" className="font-semibold text-brand hover:underline">Write one on the Plans page</Link>, then add it here.</p>
+          <p className="rounded-xl bg-fg/[0.04] px-4 py-3 text-sm text-muted">You have no saved plans yet. <Link href="/plans" className="font-semibold text-brand hover:underline">Write one on the Plans page</Link>, then add it here.</p>
         ) : (
           <div className="space-y-5">
             <ul className="max-h-64 space-y-2 overflow-y-auto" role="radiogroup" aria-label="Saved plans">
               {data.plans.map((p) => (
                 <li key={p.id}>
-                  <label className={cx("flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 transition-colors", picked === p.id ? "border-brand/50 bg-brand/10" : "border-white/10 bg-card-2 hover:border-white/25")}>
+                  <label className={cx("flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 transition-colors", picked === p.id ? "border-brand/50 bg-brand/10" : "border-fg/10 bg-card-2 hover:border-fg/25")}>
                     <input type="radio" name="plan" checked={picked === p.id} onChange={() => setPicked(p.id)} className="h-4 w-4 shrink-0 accent-brand" />
-                    <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-white">{p.name}</span><span className="block truncate text-xs text-muted">{contents(p)}</span></span>
+                    <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-fg">{p.name}</span><span className="block truncate text-xs text-muted">{contents(p)}</span></span>
                   </label>
                 </li>
               ))}
@@ -84,9 +84,9 @@ export default function ApplyPlan({ clientId, onApplied }) {
             <div className="grid gap-4 sm:grid-cols-[12rem_1fr]">
               <Field label="Starting on"><Input type="date" value={start} onChange={(e) => setStart(e.target.value)} /></Field>
               <div>
-                <span className="mb-1.5 block text-sm font-semibold text-zinc-200">For how many days</span>
+                <span className="mb-1.5 block text-sm font-semibold text-fg-2">For how many days</span>
                 <div className="flex flex-wrap gap-1.5" role="group" aria-label="For how many days">
-                  {SPANS.map((n) => <button key={n} type="button" aria-pressed={span === n} onClick={() => setSpan(n)} className={cx(segClass(span === n), "border border-white/10", span !== n && "bg-card-2")}>{n === 1 ? "1 day" : `${n} days`}</button>)}
+                  {SPANS.map((n) => <button key={n} type="button" aria-pressed={span === n} onClick={() => setSpan(n)} className={cx(segClass(span === n), "border border-fg/10", span !== n && "bg-card-2")}>{n === 1 ? "1 day" : `${n} days`}</button>)}
                 </div>
               </div>
             </div>

@@ -54,7 +54,7 @@ function TrainingBody({ memberId, day }) {
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <h3 className="text-sm font-semibold text-zinc-200">{fullDate(day)}</h3>
+        <h3 className="text-sm font-semibold text-fg-2">{fullDate(day)}</h3>
         {request.data ? <Badge tone={hasPlan ? "good" : "neutral"}>{hasPlan ? "Plan saved" : "No plan yet"}</Badge> : null}
       </div>
       <div aria-live="polite">{notice ? <div className="mb-4"><Alert tone={notice.tone === "good" ? "good" : "bad"}>{notice.text}</Alert></div> : null}</div>
@@ -63,10 +63,10 @@ function TrainingBody({ memberId, day }) {
       {request.data ? (
         <form onSubmit={save} className="space-y-4">
           <div>
-            <p className="mb-2 text-sm font-semibold text-zinc-200">Pick a saved workout</p>
+            <p className="mb-2 text-sm font-semibold text-fg-2">Pick a saved workout</p>
             <WorkoutPicker chosen={current.title} onPick={(w) => setDraft({ ...current, ...w })} />
           </div>
-          <p className="border-t border-line pt-4 text-sm font-semibold text-zinc-200">Or write a new one</p>
+          <p className="border-t border-line pt-4 text-sm font-semibold text-fg-2">Or write a new one</p>
           <Field label="Workout title"><Input required maxLength={80} value={current.title ?? ""} onChange={(e) => set("title", e.target.value)} placeholder="e.g. Full body strength" /></Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Duration (minutes)"><Input type="number" inputMode="numeric" required min={1} max={600} step={1} value={current.durationMin ?? ""} onChange={(e) => set("durationMin", e.target.value)} /></Field>

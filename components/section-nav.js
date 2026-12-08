@@ -27,7 +27,7 @@ export default function SectionNav({ value, onChange, skip = [] }) {
               onClick={() => onChange(t.id)}
               className={cx(
                 "block rounded-full px-4 py-1.5 text-sm font-semibold transition-all duration-200",
-                value === t.id ? "bg-gradient-to-b from-[#58e682] to-[#2fcf5a] text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.45)]" : "text-muted hover:bg-white/8 hover:text-white"
+                value === t.id ? "bg-gradient-to-b from-[#1a9a4b] to-[#15803d] text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.45)]" : "text-muted hover:bg-fg/8 hover:text-fg"
               )}
             >
               {t.label}

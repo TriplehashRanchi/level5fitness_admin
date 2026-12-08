@@ -31,7 +31,7 @@ function Block({ title, note, on, onToggle, children }) {
     <section className="rounded-2xl border border-line bg-card p-5">
       <div className={cx("flex items-start justify-between gap-4", on !== false && "mb-4")}>
         <div className="min-w-0">
-          <h2 className="text-[15px] font-semibold text-white">{title}</h2>
+          <h2 className="text-[15px] font-semibold text-fg">{title}</h2>
           {note ? <p className="mt-0.5 text-xs leading-5 text-muted">{note}</p> : null}
         </div>
         {onToggle ? <Switch checked={on} onChange={onToggle} label={`Include ${title}`} /> : null}
@@ -133,7 +133,7 @@ function NewPlan({ onCancel, onSaved }) {
             {rows.map((r) => (
               <li key={r.key} className="py-3 first:pt-0 last:pb-0">
                 <div className="flex items-center gap-2">
-                  <span className="w-20 shrink-0 text-sm font-semibold text-zinc-300">{SLOT_LABEL[r.slot]}</span>
+                  <span className="w-20 shrink-0 text-sm font-semibold text-fg-3">{SLOT_LABEL[r.slot]}</span>
                   <Input aria-label={`${SLOT_LABEL[r.slot]}: what to eat`} value={r.title} maxLength={100} onChange={(e) => setRow(r.key, { title: e.target.value })} placeholder="What to eat" />
                   <Input aria-label="Calories" className="!w-24 shrink-0" inputMode="numeric" value={r.calories} onChange={(e) => setRow(r.key, { calories: e.target.value.replace(/\D/g, "").slice(0, 4) })} placeholder="kcal" />
                   <button type="button" onClick={() => setRows((list) => list.filter((x) => x.key !== r.key))} aria-label="Remove this meal" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-accent/10 hover:text-accent">
@@ -151,15 +151,15 @@ function NewPlan({ onCancel, onSaved }) {
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <span className="text-xs text-muted">Add another:</span>
             {SLOTS.map((slot) => (
-              <button key={slot} type="button" onClick={() => addRow({ slot })} disabled={rows.length >= 12} className="rounded-full border border-white/10 bg-card-2 px-3 py-1 text-xs font-semibold text-zinc-200 transition-colors hover:border-brand/40 hover:text-brand disabled:opacity-40">+ {SLOT_LABEL[slot]}</button>
+              <button key={slot} type="button" onClick={() => addRow({ slot })} disabled={rows.length >= 12} className="rounded-full border border-fg/10 bg-card-2 px-3 py-1 text-xs font-semibold text-fg-2 transition-colors hover:border-brand/40 hover:text-brand disabled:opacity-40">+ {SLOT_LABEL[slot]}</button>
             ))}
           </div>
-          <p className="mb-2 mt-5 text-xs font-semibold text-zinc-300">From the food library</p>
+          <p className="mb-2 mt-5 text-xs font-semibold text-fg-3">From the food library</p>
           {hasLibrary ? <Input value={foodQ} onChange={(e) => setFoodQ(e.target.value)} placeholder="Search foods" aria-label="Search the food library" className="mb-2" /> : null}
           <ul className="no-scrollbar flex gap-1.5 overflow-x-auto pb-1" aria-label="Foods">
             {ideas.map((i) => (
               <li key={i.title} className="shrink-0">
-                <button type="button" onClick={() => fillWith(i)} className="rounded-full border border-line bg-card-2 px-3 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-brand/40 hover:text-brand">{i.title} · {i.calories}</button>
+                <button type="button" onClick={() => fillWith(i)} className="rounded-full border border-line bg-card-2 px-3 py-1.5 text-xs font-medium text-fg-2 transition-colors hover:border-brand/40 hover:text-brand">{i.title} · {i.calories}</button>
               </li>
             ))}
           </ul>
@@ -168,10 +168,10 @@ function NewPlan({ onCancel, onSaved }) {
         <Block title="Workout" on={workOn} onToggle={setWorkOn}>
           <div className="space-y-4">
             <div>
-              <p className="mb-2 text-sm font-semibold text-zinc-200">Pick a saved workout</p>
+              <p className="mb-2 text-sm font-semibold text-fg-2">Pick a saved workout</p>
               <WorkoutPicker chosen={work.title} onPick={(w) => setWork((cur) => ({ ...cur, ...w }))} />
             </div>
-            <p className="border-t border-line pt-4 text-sm font-semibold text-zinc-200">Or write a new one</p>
+            <p className="border-t border-line pt-4 text-sm font-semibold text-fg-2">Or write a new one</p>
             <Field label="Title"><Input value={work.title} maxLength={80} onChange={(e) => setWork((w) => ({ ...w, title: e.target.value }))} placeholder="e.g. Upper body" /></Field>
             <div className="grid grid-cols-2 gap-3">
               <Field label="Minutes"><Input inputMode="numeric" value={work.durationMin} onChange={(e) => setWork((w) => ({ ...w, durationMin: e.target.value.replace(/\D/g, "").slice(0, 3) }))} /></Field>
@@ -183,8 +183,8 @@ function NewPlan({ onCancel, onSaved }) {
       </div>
 
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 px-4 pb-4 sm:px-8 lg:pl-[calc(248px+2.5rem)] lg:pr-10">
-        <div className="pointer-events-auto mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 rounded-full border border-white/10 bg-card py-2.5 pl-6 pr-2.5 shadow-2xl shadow-black/70">
-          <p className={cx("min-w-0 text-sm", problem || error ? "text-muted" : "font-semibold text-white")} role="status">{error ?? problem ?? `${meals.length} meal${meals.length === 1 ? "" : "s"}${workOn ? " · workout" : ""}`}</p>
+        <div className="pointer-events-auto mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 rounded-full border border-fg/10 bg-card py-2.5 pl-6 pr-2.5 shadow-2xl shadow-black/10">
+          <p className={cx("min-w-0 text-sm", problem || error ? "text-muted" : "font-semibold text-fg")} role="status">{error ?? problem ?? `${meals.length} meal${meals.length === 1 ? "" : "s"}${workOn ? " · workout" : ""}`}</p>
           <Button onClick={save} disabled={!!problem} loading={busy}>Save plan</Button>
         </div>
       </div>
@@ -216,12 +216,12 @@ function Plans() {
   };
 
   const columns = [
-    { key: "name", header: "Plan", sort: (p) => p.name, cell: (p) => <span className="font-medium text-white">{p.name}</span> },
+    { key: "name", header: "Plan", sort: (p) => p.name, cell: (p) => <span className="font-medium text-fg">{p.name}</span> },
     {
       key: "meals", header: "Meals",
-      cell: (p) => (p.meals?.length ? <span className="line-clamp-1 max-w-md text-zinc-300">{p.meals.map((m) => m.title).join(", ")}</span> : <span className="text-muted">–</span>),
+      cell: (p) => (p.meals?.length ? <span className="line-clamp-1 max-w-md text-fg-3">{p.meals.map((m) => m.title).join(", ")}</span> : <span className="text-muted">–</span>),
     },
-    { key: "workout", header: "Workout", nowrap: true, cell: (p) => (p.workout ? <span className="text-zinc-300">{p.workout.title}</span> : <span className="text-muted">–</span>) },
+    { key: "workout", header: "Workout", nowrap: true, cell: (p) => (p.workout ? <span className="text-fg-3">{p.workout.title}</span> : <span className="text-muted">–</span>) },
     { key: "remove", header: "Remove", hidden: true, align: "right", cell: (p) => <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); setToRemove(p); }}>Remove</Button> },
   ];
 

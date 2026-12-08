@@ -23,7 +23,7 @@ function ConversationRow({ c, active, today, onOpen }) {
         aria-current={active ? "true" : undefined}
         className={cx(
           "flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left transition-colors",
-          active ? "bg-brand/10 ring-1 ring-inset ring-brand/20" : "hover:bg-white/5"
+          active ? "bg-brand/10 ring-1 ring-inset ring-brand/20" : "hover:bg-fg/5"
         )}
       >
         <span className="relative shrink-0">
@@ -38,11 +38,11 @@ function ConversationRow({ c, active, today, onOpen }) {
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline justify-between gap-2">
-            <span className={cx("truncate text-sm text-white", c.unread ? "font-bold" : "font-semibold")}>{c.name}</span>
+            <span className={cx("truncate text-sm text-fg", c.unread ? "font-bold" : "font-semibold")}>{c.name}</span>
             {c.lastAt ? <span className={cx("shrink-0 text-[11px] tabular-nums", c.unread ? "font-semibold text-brand" : "text-muted")}>{shortTime(c.lastAt, today)}</span> : null}
           </span>
           <span className="mt-0.5 flex items-center justify-between gap-2">
-            <span className={cx("truncate text-xs", c.unread ? "font-medium text-zinc-200" : "text-muted")}>
+            <span className={cx("truncate text-xs", c.unread ? "font-medium text-fg-2" : "text-muted")}>
               {c.lastBody ? <>{c.lastMine ? <span className="text-muted">You: </span> : null}{c.lastBody}</> : c.disabled ? "Disabled" : c.kind === "client" ? "No messages yet" : c.email || "No messages yet"}
             </span>
             {c.unread ? (
@@ -95,9 +95,9 @@ function GroupRow({ g, active, today, onOpen }) {
         type="button"
         onClick={onOpen}
         aria-current={active ? "true" : undefined}
-        className={cx("flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left transition-colors", active ? "bg-brand/10 ring-1 ring-inset ring-brand/20" : "hover:bg-white/5")}
+        className={cx("flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left transition-colors", active ? "bg-brand/10 ring-1 ring-inset ring-brand/20" : "hover:bg-fg/5")}
       >
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-white">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-fg/10 text-fg">
           {g.chatMode === "staff" ? (
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 10v4h3l6 4V6l-6 4H4z" /><path d="M17 9a4 4 0 0 1 0 6" /></svg>
           ) : (
@@ -106,7 +106,7 @@ function GroupRow({ g, active, today, onOpen }) {
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline justify-between gap-2">
-            <span className="truncate text-sm font-semibold text-white">{g.name}</span>
+            <span className="truncate text-sm font-semibold text-fg">{g.name}</span>
             {g.last ? <span className="shrink-0 text-[11px] tabular-nums text-muted">{shortTime(g.last.createdAt, today)}</span> : null}
           </span>
           <span className="mt-0.5 block truncate text-xs text-muted">{groupPreview(g.last) ?? (g.chatMode === "staff" ? "Team only · No messages yet" : "No messages yet")}</span>
@@ -122,7 +122,7 @@ function NothingOpen({ isAdmin, total }) {
       <span className="flex h-20 w-20 items-center justify-center rounded-3xl bg-brand/10 text-brand">
         <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /><path d="M8.5 11h7M8.5 14.5h4" /></svg>
       </span>
-      <p className="mt-5 text-lg font-semibold text-white">{total ? `${total} unread ${total === 1 ? "message" : "messages"}` : "Your messages"}</p>
+      <p className="mt-5 text-lg font-semibold text-fg">{total ? `${total} unread ${total === 1 ? "message" : "messages"}` : "Your messages"}</p>
       <p className="mt-2 max-w-sm text-sm leading-6 text-muted">
         {isAdmin
           ? "Pick a dietitian on the left to write to them. They see it in the console and get a notification on their phone."
@@ -174,7 +174,7 @@ export default function MessagesPage() {
       <aside className={cx("w-full shrink-0 flex-col border-line bg-ink lg:flex lg:w-[340px] lg:border-r 2xl:w-[380px]", selected ? "hidden" : "flex")} aria-label="Conversations">
         <div className="border-b border-line px-4 pb-3 pt-5">
           <div className="flex items-center justify-between gap-3 px-1">
-            <h1 className="text-xl font-semibold tracking-tight text-white">Messages</h1>
+            <h1 className="text-xl font-semibold tracking-tight text-fg">Messages</h1>
             {total ? <span className="rounded-full bg-brand/15 px-2.5 py-0.5 text-[11px] font-semibold text-brand">{total} unread</span> : null}
           </div>
           <label className="relative mt-3 block">
@@ -185,7 +185,7 @@ export default function MessagesPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={isAdmin ? "Search dietitians" : "Search clients"}
-              className="w-full rounded-full border border-line bg-card-2 py-2 pl-10 pr-4 text-sm text-white placeholder:text-muted focus:border-brand/60 focus:outline-none"
+              className="w-full rounded-full border border-line bg-card-2 py-2 pl-10 pr-4 text-sm text-fg placeholder:text-muted focus:border-brand/60 focus:outline-none"
             />
           </label>
           <div className="mt-3 flex gap-1.5" role="group" aria-label="Filter conversations">
@@ -195,7 +195,7 @@ export default function MessagesPage() {
                 type="button"
                 aria-pressed={onlyUnread === value}
                 onClick={() => setOnlyUnread(value)}
-                className={cx("rounded-full px-3.5 py-1 text-xs font-semibold transition-colors", onlyUnread === value ? "bg-brand text-ink" : "text-muted hover:bg-white/5 hover:text-white")}
+                className={cx("rounded-full px-3.5 py-1 text-xs font-semibold transition-colors", onlyUnread === value ? "bg-brand text-ink" : "text-muted hover:bg-fg/5 hover:text-fg")}
               >
                 {label}
               </button>
@@ -212,7 +212,7 @@ export default function MessagesPage() {
             </div>
           ) : shown.length === 0 && shownGroups.length === 0 ? (
             <div className="px-5 py-12 text-center">
-              <p className="text-sm font-semibold text-white">
+              <p className="text-sm font-semibold text-fg">
                 {conversations.length === 0 ? (isAdmin ? "No dietitians yet" : "No clients yet") : onlyUnread && !query ? "You are all caught up" : "Nobody matches"}
               </p>
               <p className="mt-1 text-xs leading-5 text-muted">
@@ -277,7 +277,7 @@ export default function MessagesPage() {
           />
         ) : unknown ? (
           <div className="flex h-full flex-col items-center justify-center px-8 text-center">
-            <p className="text-base font-semibold text-white">This conversation is not available</p>
+            <p className="text-base font-semibold text-fg">This conversation is not available</p>
             <p className="mt-1 max-w-sm text-sm text-muted">{groupId ? "That group was not found, or its community is switched off." : isAdmin ? "That dietitian was not found." : "That client is not assigned to you (any more)."}</p>
             <Button variant="secondary" size="sm" className="mt-4" onClick={() => open(null)}>All conversations</Button>
           </div>
@@ -288,7 +288,7 @@ export default function MessagesPage() {
 
       {/* Who you are talking to: a third column where there is room, otherwise it slides over the chat. */}
       {current && details ? (
-        <aside className="chat-pop absolute inset-y-0 right-0 z-10 w-full border-l border-line bg-card shadow-2xl shadow-black/60 sm:w-[340px] xl:static xl:w-[320px] xl:shadow-none" aria-label={`About ${current.name}`}>
+        <aside className="chat-pop absolute inset-y-0 right-0 z-10 w-full border-l border-line bg-card shadow-2xl shadow-black/10 sm:w-[340px] xl:static xl:w-[320px] xl:shadow-none" aria-label={`About ${current.name}`}>
           <ChatDetails key={current.key} c={current} isAdmin={isAdmin} onClose={toggleDetails} />
         </aside>
       ) : null}

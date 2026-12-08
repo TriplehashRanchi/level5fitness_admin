@@ -90,10 +90,10 @@ export default function ClientReadings({ memberId }) {
           <li key={m.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
             <div className="min-w-0 flex-1">
               <p className="text-sm text-muted">{KINDS[m.kind]?.label ?? m.kind}{m.context ? ` · ${CONTEXT[m.context]}` : ""}</p>
-              <p className="text-lg font-semibold tabular-nums text-white">{m.kind === "bp" ? `${m.value}/${m.value2}` : m.value} <span className="text-sm font-normal text-muted">{m.unit}</span></p>
+              <p className="text-lg font-semibold tabular-nums text-fg">{m.kind === "bp" ? `${m.value}/${m.value2}` : m.value} <span className="text-sm font-normal text-muted">{m.unit}</span></p>
               {m.note ? <p className="text-xs text-muted">{m.note}</p> : null}
             </div>
-            <span className="text-sm text-zinc-300">{dayText(m.day)}</span>
+            <span className="text-sm text-fg-3">{dayText(m.day)}</span>
             <Badge tone={ORIGIN[m.origin].tone}>{ORIGIN[m.origin].label}{m.edited ? " · edited" : ""}</Badge>
             {m.origin === "self" && m.kind !== "waist_cm" ? <Button size="sm" variant="secondary" loading={busy === m.id} onClick={() => verify(m.id)}>Mark as checked</Button> : null}
           </li>

@@ -10,7 +10,7 @@ export const STATUS = {
   good: { label: "On track", word: "On track", text: "text-good", dot: "bg-good", bar: "bg-good" },
   warn: { label: "Slipping", word: "Low", text: "text-warn", dot: "bg-warn", bar: "bg-warn" },
   bad: { label: "Needs attention", word: "Very low", text: "text-accent", dot: "bg-accent", bar: "bg-accent" },
-  none: { label: "Not enough data", word: "", text: "text-muted", dot: "bg-white/30", bar: "bg-white/30" },
+  none: { label: "Not enough data", word: "", text: "text-muted", dot: "bg-fg/30", bar: "bg-fg/30" },
 };
 
 /** The four last-7-days tiles: the number, how it compares, and a bar towards the target. */
@@ -35,9 +35,9 @@ export function KpiGrid({ kpis, ready }) {
             {waiting ? (
               <Skeleton className="mt-3 h-8 w-20" />
             ) : (
-              <p className={cx("mt-2 text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl", k.value == null ? "text-muted" : "text-white")}>{k.display}</p>
+              <p className={cx("mt-2 text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl", k.value == null ? "text-muted" : "text-fg")}>{k.display}</p>
             )}
-            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10" role={percent == null ? undefined : "progressbar"} aria-label={k.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent ?? undefined}>
+            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-fg/10" role={percent == null ? undefined : "progressbar"} aria-label={k.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent ?? undefined}>
               {percent != null ? <div className={cx("h-full rounded-full", s.bar)} style={{ width: `${percent}%` }} /> : null}
             </div>
             <p className="mt-2 truncate text-xs text-muted">{k.sub}</p>
@@ -52,7 +52,7 @@ function Fact({ label, note, children }) {
   return (
     <div className="min-w-0">
       <dt className="text-xs text-muted">{label}</dt>
-      <dd className="mt-1 truncate text-sm font-semibold text-white tabular-nums">{children}</dd>
+      <dd className="mt-1 truncate text-sm font-semibold text-fg tabular-nums">{children}</dd>
       {note ? <dd className="mt-0.5 truncate text-xs text-muted">{note}</dd> : null}
     </div>
   );
@@ -88,12 +88,12 @@ export default function ClientHeader({ detail, stats, ready }) {
         <div className="flex min-w-0 items-center gap-4">
           <Avatar name={name} image={client.image} size={64} />
           <div className="min-w-0">
-            <h1 className="truncate text-2xl font-semibold tracking-tight text-white sm:text-3xl">{name}</h1>
+            <h1 className="truncate text-2xl font-semibold tracking-tight text-fg sm:text-3xl">{name}</h1>
             {client.email ? <p className="truncate text-sm text-muted">{client.email}</p> : null}
           </div>
         </div>
         <div className="sm:text-right" role="status">
-          <p className={cx("inline-flex items-center gap-2 rounded-full bg-white/5 px-3.5 py-1.5 text-sm font-semibold", status.text)}>
+          <p className={cx("inline-flex items-center gap-2 rounded-full bg-fg/5 px-3.5 py-1.5 text-sm font-semibold", status.text)}>
             <span aria-hidden="true" className={cx("h-2 w-2 rounded-full", status.dot)} />
             {ready ? status.label : "Checking…"}
           </p>

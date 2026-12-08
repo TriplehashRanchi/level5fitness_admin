@@ -6,7 +6,7 @@ import { messageOf } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useApi } from "@/lib/use-api";
 import { audienceSummary, joinLabel, joinTone } from "@/lib/community";
-import CommunityForm from "@/components/community-form";
+import CommunityForm, { CommunityThumb } from "@/components/community-form";
 import { ListTable } from "@/components/table";
 import { Alert, Avatar, Badge, Button, PageHeader, PageSpinner } from "@/components/ui";
 
@@ -16,7 +16,7 @@ function Hosts({ hosts }) {
   return (
     <span className="flex items-center" title={hosts.map((h) => h.name).join(", ")}>
       {hosts.slice(0, 4).map((h, i) => (
-        <span key={h.id} className={i ? "-ml-2 rounded-full ring-2 ring-black" : "rounded-full ring-2 ring-black"}><Avatar name={h.name} image={h.image} size={28} /></span>
+        <span key={h.id} className={i ? "-ml-2 rounded-full ring-2 ring-ink" : "rounded-full ring-2 ring-ink"}><Avatar name={h.name} image={h.image} size={28} /></span>
       ))}
       {hosts.length > 4 ? <span className="ml-1.5 text-xs text-muted">+{hosts.length - 4}</span> : null}
     </span>
@@ -53,18 +53,28 @@ export default function CommunityPage() {
     {
       key: "name", header: "Community", sort: (c) => c.name,
       cell: (c) => (
-        <div className="min-w-0 max-w-sm">
-          <p className="truncate font-semibold text-white">{c.name}</p>
-          {c.description ? <p className="truncate text-xs text-muted">{c.description}</p> : null}
+        <div className="flex min-w-0 max-w-64 items-center gap-3">
+          <CommunityThumb community={c} />
+          <div className="min-w-0">
+            <p className="truncate font-semibold text-fg">{c.name}</p>
+            {c.description ? <p className="truncate text-xs text-muted">{c.description}</p> : null}
+          </div>
         </div>
       ),
     },
     { key: "join", header: "Who can join", nowrap: true, sort: (c) => c.joinMode, cell: (c) => <Badge tone={joinTone(c.joinMode)}>{joinLabel(c.joinMode)}</Badge> },
-    { key: "audience", header: "Who sees it", cell: (c) => <p className="max-w-xs truncate text-zinc-300" title={audienceSummary(c.audience, names)}>{audienceSummary(c.audience, names)}</p> },
-    { key: "members", header: "Members", nowrap: true, align: "right", sort: (c) => c.members, cell: (c) => <span className="tabular-nums">{c.members}{c.capacity ? <span className="text-muted"> / {c.capacity}</span> : null}</span> },
-    { key: "requests", header: "Requests", nowrap: true, align: "right", sort: (c) => c.requests, cell: (c) => (c.requests ? <Badge tone="warn">{c.requests} waiting</Badge> : <span className="text-muted">–</span>) },
-    { key: "hosts", header: "Hosts", cell: (c) => <Hosts hosts={c.hosts} /> },
-    { key: "groups", header: "Groups", nowrap: true, align: "right", sort: (c) => c.groupCount, cell: (c) => <span className="tabular-nums">{c.groupCount}</span> },
+    { key: "audience", header: "Who sees it", cell: (c) => <p className="line-clamp-2 min-w-36 max-w-xs text-fg-3" title={audienceSummary(c.audience, names)}>{audienceSummary(c.audience, names)}</p> },
+    {
+      key: "members", header: "Members", nowrap: true, align: "right", sort: (c) => c.members,
+      cell: (c) => (
+        <>
+          <span className="tabular-nums">{c.members}{c.capacity ? <span className="text-muted"> / {c.capacity}</span> : null}</span>
+          {c.requests ? <span className="mt-1 block"><Badge tone="warn">{c.requests} waiting</Badge></span> : null}
+        </>
+      ),
+    },
+    { key: "hosts", header: "Hosts", className: "hidden @4xl:table-cell", cell: (c) => <Hosts hosts={c.hosts} /> },
+    { key: "groups", header: "Groups", className: "hidden @4xl:table-cell", nowrap: true, align: "right", sort: (c) => c.groupCount, cell: (c) => <span className="tabular-nums">{c.groupCount}</span> },
     { key: "status", header: "Status", nowrap: true, sort: (c) => Number(c.active), cell: (c) => (c.active ? <Badge tone="good">Active</Badge> : <Badge>Off</Badge>) },
   ];
 
@@ -76,7 +86,7 @@ export default function CommunityPage() {
       {data ? (
         <ListTable
           label="Communities"
-          minWidth={980}
+          minWidth={640}
           rows={rows}
           rowKey={(c) => c.id}
           columns={columns}

@@ -35,12 +35,12 @@ function Timeline({ events }) {
       {events.map((e) => (
         <li key={e.id} className="relative">
           <span aria-hidden="true" className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-card bg-brand" />
-          <p className="text-sm font-semibold text-white">
+          <p className="text-sm font-semibold text-fg">
             {EVENT_WORDS[e.kind] ?? e.kind}
             {e.channel ? <span className="font-normal text-muted"> · {CHANNEL_LABEL[e.channel]}</span> : null}
             {e.outcome ? <span className="font-normal text-muted"> · {OUTCOME_LABEL[e.outcome] ?? e.outcome}</span> : null}
           </p>
-          {e.body ? <p className="mt-0.5 whitespace-pre-line text-sm leading-6 text-zinc-300">{e.body}</p> : null}
+          {e.body ? <p className="mt-0.5 whitespace-pre-line text-sm leading-6 text-fg-3">{e.body}</p> : null}
           <p className="mt-0.5 text-xs text-muted">
             {e.actorName || (e.actorId ? "Staff" : "Rules engine")} · {fmtDateTime(e.at)}
             {e.followUpOn ? ` · look again on ${e.followUpOn}` : ""}
@@ -109,22 +109,22 @@ export default function CaseDrawer({ caseId, onClose, onChanged }) {
           </div>
 
           <dl className="grid grid-cols-2 gap-3 text-sm">
-            <div><dt className="text-xs text-muted">Opened</dt><dd className="text-white">{fmtDateTime(c.openedAt)}</dd></div>
-            <div><dt className="text-xs text-muted">Contact due by</dt><dd className={!c.firstContactAt && new Date(c.dueAt) < new Date() && !closed ? "font-semibold text-accent" : "text-white"}>{fmtDateTime(c.dueAt)}</dd></div>
-            <div><dt className="text-xs text-muted">Owner</dt><dd className="text-white">{c.ownerName || <span className="text-muted">Nobody yet</span>}</dd></div>
-            <div><dt className="text-xs text-muted">Look again on</dt><dd className="text-white">{c.followUpOn || <span className="text-muted">Not set</span>}</dd></div>
+            <div><dt className="text-xs text-muted">Opened</dt><dd className="text-fg">{fmtDateTime(c.openedAt)}</dd></div>
+            <div><dt className="text-xs text-muted">Contact due by</dt><dd className={!c.firstContactAt && new Date(c.dueAt) < new Date() && !closed ? "font-semibold text-accent" : "text-fg"}>{fmtDateTime(c.dueAt)}</dd></div>
+            <div><dt className="text-xs text-muted">Owner</dt><dd className="text-fg">{c.ownerName || <span className="text-muted">Nobody yet</span>}</dd></div>
+            <div><dt className="text-xs text-muted">Look again on</dt><dd className="text-fg">{c.followUpOn || <span className="text-muted">Not set</span>}</dd></div>
           </dl>
 
-          {c.detail ? <p className="rounded-2xl border border-line bg-card-2 px-4 py-3 text-sm leading-6 text-zinc-200">{c.detail}</p> : null}
+          {c.detail ? <p className="rounded-2xl border border-line bg-card-2 px-4 py-3 text-sm leading-6 text-fg-2">{c.detail}</p> : null}
           {d.playbook ? (
             <div>
-              <h3 className="mb-1.5 text-sm font-semibold text-white">What to do</h3>
-              <p className="text-sm leading-6 text-zinc-300">{d.playbook}</p>
+              <h3 className="mb-1.5 text-sm font-semibold text-fg">What to do</h3>
+              <p className="text-sm leading-6 text-fg-3">{d.playbook}</p>
             </div>
           ) : null}
 
           <div>
-            <h3 className="mb-3 text-sm font-semibold text-white">History</h3>
+            <h3 className="mb-3 text-sm font-semibold text-fg">History</h3>
             <Timeline events={d.events} />
           </div>
 

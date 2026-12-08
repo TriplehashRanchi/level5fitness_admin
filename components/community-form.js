@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { api, messageOf } from "@/lib/api";
 import { useApi } from "@/lib/use-api";
 import { DIETS, GOALS, JOIN_MODES, SEXES } from "@/lib/community";
@@ -17,7 +17,7 @@ function Toggle({ on, onClick, children }) {
       onClick={onClick}
       className={cx(
         "inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors",
-        on ? "border-brand/50 bg-brand/15 text-brand" : "border-line bg-card-2 text-zinc-300 hover:border-white/20 hover:text-white"
+        on ? "border-brand/50 bg-brand/15 text-brand" : "border-line bg-card-2 text-fg-3 hover:border-fg/20 hover:text-fg"
       )}
     >
       {children}
@@ -35,6 +35,33 @@ function Segmented({ options, value, onChange, label }) {
         </button>
       ))}
     </div>
+  );
+}
+
+/** One answer of a few, each with a line saying what it means. */
+function Choices({ options, value, onChange, label }) {
+  return (
+    <div className="divide-y divide-line overflow-hidden rounded-xl border border-line" role="radiogroup" aria-label={label}>
+      {options.map((o) => (
+        <button key={String(o.id)} type="button" role="radio" aria-checked={value === o.id} onClick={() => onChange(o.id)} className={cx("flex w-full items-center gap-3 px-4 py-3 text-left transition-colors", value === o.id ? "bg-brand/[0.07]" : "hover:bg-fg/[0.03]")}>
+          <span aria-hidden="true" className={cx("size-4 shrink-0 rounded-full border", value === o.id ? "border-[5px] border-brand" : "border-fg/25")} />
+          <span className="min-w-0">
+            <span className="block text-sm font-semibold text-fg">{o.label}</span>
+            <span className="block text-xs text-muted">{o.note}</span>
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** A line that opens more fields. */
+function More({ open, onToggle, children }) {
+  return (
+    <button type="button" aria-expanded={open} onClick={onToggle} className="flex items-center gap-1.5 text-sm font-semibold text-brand">
+      {children}
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={cx("transition-transform", open && "rotate-180")}><path d="M6 9l6 6 6-6" /></svg>
+    </button>
   );
 }
 
@@ -81,6 +108,61 @@ function PlacePicker({ label, value = [], options = [], onChange }) {
   );
 }
 
+const PICTURE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const MAX_PICTURE = 5 * 1024 * 1024;
+
+/**
+ * The community's picture, as members see it in the app (a rounded square). `value` is
+ * { file, url } for a new pick, { url } for the one it has, or null for none.
+ */
+function PicturePicker({ value, onChange, onProblem }) {
+  const input = useRef(null);
+  const pick = (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!PICTURE_TYPES.includes(file.type)) return onProblem("Choose a JPG, PNG or WebP picture.");
+    if (file.size > MAX_PICTURE) return onProblem("The picture is larger than 5 MB.");
+    onProblem(null);
+    onChange({ file, url: URL.createObjectURL(file) });
+  };
+  return (
+    <div className="flex items-center gap-4">
+      <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-[22px] border border-line bg-card-2">
+        {value?.url ? (
+          // eslint-disable-next-line @next/next/no-img-element -- a local preview or a short-lived storage link
+          <img src={value.url} alt="" className="size-full object-cover" />
+        ) : (
+          <span className="text-xs text-muted">No picture</span>
+        )}
+      </div>
+      <div className="space-y-2">
+        <p className="text-sm font-semibold text-fg-2">Picture</p>
+        <p className="text-xs text-muted">Members see it on the community and its groups. Square works best; JPG, PNG or WebP, up to 5 MB.</p>
+        <div className="flex gap-2">
+          <Button type="button" variant="secondary" size="sm" onClick={() => input.current?.click()}>{value?.url ? "Change" : "Choose picture"}</Button>
+          {value?.url ? <Button type="button" variant="ghost" size="sm" onClick={() => onChange(null)}>Remove</Button> : null}
+        </div>
+        <input ref={input} type="file" accept={PICTURE_TYPES.join(",")} className="sr-only" tabIndex={-1} aria-hidden="true" onChange={pick} />
+      </div>
+    </div>
+  );
+}
+
+/** A community's picture (a rounded square, as in the app), or its first letter without one. */
+export function CommunityThumb({ community, size = 40 }) {
+  return (
+    <span className="flex shrink-0 items-center justify-center overflow-hidden border border-line bg-card-2 font-semibold text-muted" style={{ width: size, height: size, borderRadius: Math.round(size * 0.28), fontSize: size * 0.4 }}>
+      {community.image ? (
+        // eslint-disable-next-line @next/next/no-img-element -- a short-lived storage link
+        <img src={community.image} alt="" className="size-full object-cover" />
+      ) : (
+        (community.name?.trim()[0] ?? "").toUpperCase()
+      )}
+    </span>
+  );
+}
+
 const toggleIn = (list = [], id) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
 
 /**
@@ -94,6 +176,13 @@ export default function CommunityForm({ open, community, onClose, onSaved, onDel
   const [problem, setProblem] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [fit, setFit] = useState(null);
+  const [picture, setPicture] = useState(null);
+  // What is unfolded: the rules about who sees it, their rarer filters, and the other settings.
+  const [limited, setLimited] = useState(false);
+  const [moreFilters, setMoreFilters] = useState(false);
+  const [moreSettings, setMoreSettings] = useState(false);
+  /** The file already in storage, so that trying again after a refused save does not upload it twice. */
+  const uploaded = useRef(null);
 
   // Start from the community being changed, or a blank one, each time the dialog opens.
   const [openedFor, setOpenedFor] = useState(null);
@@ -107,6 +196,11 @@ export default function CommunityForm({ open, community, onClose, onSaved, onDel
       } : BLANK);
       setProblem(null);
       setFit(null);
+      const rules = Object.keys(community?.audience ?? {});
+      setLimited(rules.length > 0);
+      setMoreFilters(rules.some((k) => !["goals", "sexes", "ageMin", "ageMax"].includes(k)));
+      setMoreSettings(false);
+      setPicture(community?.image ? { url: community.image } : null);
     }
   }
 
@@ -141,12 +235,25 @@ export default function CommunityForm({ open, community, onClose, onSaved, onDel
     audience: form.audience,
   }), [form]);
 
+  /** The picture's key to save: a new pick is sent straight to storage first; undefined keeps the one it has. */
+  const pictureKey = async () => {
+    if (!picture) return community?.imageKey ? null : undefined;
+    if (!picture.file) return undefined;
+    if (uploaded.current?.file === picture.file) return uploaded.current.key;
+    const started = await api("/admin/cohorts/image", { method: "POST", body: { contentType: picture.file.type, size: picture.file.size } });
+    const res = await fetch(started.uploadUrl, { method: "PUT", headers: started.headers, body: picture.file }).catch(() => null);
+    if (!res?.ok) throw new Error("The picture could not be uploaded. Check your connection and try again.");
+    uploaded.current = { file: picture.file, key: started.key };
+    return started.key;
+  };
+
   const save = async (e) => {
     e.preventDefault();
     setBusy(true);
     setProblem(null);
     try {
-      const { cohort } = await api(community ? `/admin/cohorts/${community.id}` : "/admin/cohorts", { method: community ? "PUT" : "POST", body });
+      const imageKey = await pictureKey();
+      const { cohort } = await api(community ? `/admin/cohorts/${community.id}` : "/admin/cohorts", { method: community ? "PUT" : "POST", body: { ...body, imageKey } });
       onSaved(cohort);
     } catch (err) {
       setProblem(messageOf(err));
@@ -185,99 +292,119 @@ export default function CommunityForm({ open, community, onClose, onSaved, onDel
         }
       >
         <form id="community-form" onSubmit={save} className="space-y-6">
+          <PicturePicker value={picture} onChange={setPicture} onProblem={setProblem} />
           <div className="space-y-4">
             <Field label="Name"><Input value={form.name} onChange={(e) => set("name", e.target.value)} maxLength={60} required autoFocus /></Field>
             <Field label="Description" hint="Members see it before they join."><Textarea rows={2} value={form.description} onChange={(e) => set("description", e.target.value)} maxLength={300} /></Field>
-            <Field label="House rules (optional)"><Textarea rows={2} value={form.rules} onChange={(e) => set("rules", e.target.value)} maxLength={600} placeholder="Be kind. No selling. Keep health details for your dietitian." /></Field>
           </div>
 
           <div className="space-y-2">
-            <p className="text-sm font-semibold text-zinc-200">Who can join</p>
-            <Segmented label="Who can join" options={JOIN_MODES} value={form.joinMode} onChange={(v) => set("joinMode", v)} />
-            <p className="text-xs text-muted">{JOIN_MODES.find((m) => m.id === form.joinMode)?.note}.</p>
+            <p className="text-sm font-semibold text-fg-2">How do people join?</p>
+            <Choices label="How do people join?" options={JOIN_MODES} value={form.joinMode} onChange={(v) => set("joinMode", v)} />
           </div>
 
-          <div className="space-y-4 border-t border-line pt-5">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <p className="text-sm font-semibold text-zinc-200">Who sees it</p>
+          <div className="space-y-2">
+            <p className="text-sm font-semibold text-fg-2">Who can see it?</p>
+            <Choices
+              label="Who can see it?"
+              value={limited}
+              onChange={(v) => {
+                setLimited(v);
+                if (!v) set("audience", {});
+              }}
+              options={[{ id: false, label: "All members", note: "Everyone using the app" }, { id: true, label: "Only some members", note: "Choose by goal, age, place and more" }]}
+            />
+          </div>
+
+          {limited ? (
+            <div className="space-y-4">
               <p className="text-xs text-muted" role="status" aria-live="polite">
-                {fit ? <><span className="font-semibold text-white tabular-nums">{fit.count}</span> of {fit.total} members fit these rules</> : "Counting…"}
+                {fit ? <><span className="font-semibold text-fg tabular-nums">{fit.count}</span> of {fit.total} members match</> : "Counting…"}
               </p>
-            </div>
-            {optionsError ? <Alert>{messageOf(optionsError)}</Alert> : null}
-            <div className="space-y-1.5">
-              <p className="text-xs text-muted">Goal</p>
-              <div className="flex flex-wrap gap-1.5">{Object.entries(GOALS).map(([id, label]) => <Toggle key={id} on={!!a.goals?.includes(id)} onClick={() => setRule("goals", toggleIn(a.goals, id))}>{label}</Toggle>)}</div>
-            </div>
-            <div className="space-y-1.5">
-              <p className="text-xs text-muted">Sex</p>
-              <div className="flex flex-wrap gap-1.5">{Object.entries(SEXES).map(([id, label]) => <Toggle key={id} on={!!a.sexes?.includes(id)} onClick={() => setRule("sexes", toggleIn(a.sexes, id))}>{label}</Toggle>)}</div>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Age from"><Input type="number" min={13} max={100} value={a.ageMin ?? ""} onChange={(e) => setRule("ageMin", age(e.target.value))} placeholder="Any" /></Field>
-              <Field label="Age to"><Input type="number" min={13} max={100} value={a.ageMax ?? ""} onChange={(e) => setRule("ageMax", age(e.target.value))} placeholder="Any" /></Field>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <PlacePicker label="States" value={a.states} options={options?.states} onChange={(v) => setRule("states", v)} />
-              <PlacePicker label="Cities" value={a.cities} options={options?.cities} onChange={(v) => setRule("cities", v)} />
-            </div>
-            <div className="space-y-1.5">
-              <p className="text-xs text-muted">Gym</p>
-              <Segmented label="Gym" value={a.gym ?? null} onChange={(v) => setRule("gym", v)} options={[{ id: null, label: "Any" }, { id: true, label: "Goes to a gym" }, { id: false, label: "Trains at home" }]} />
-            </div>
-            <div className="space-y-1.5">
-              <p className="text-xs text-muted">Diet</p>
-              <div className="flex flex-wrap gap-1.5">{Object.entries(DIETS).map(([id, label]) => <Toggle key={id} on={!!a.diets?.includes(id)} onClick={() => setRule("diets", toggleIn(a.diets, id))}>{label}</Toggle>)}</div>
-            </div>
-            {options?.dietitians?.length ? (
+              {optionsError ? <Alert>{messageOf(optionsError)}</Alert> : null}
               <div className="space-y-1.5">
-                <p className="text-xs text-muted">Only clients of</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {options.dietitians.map((d) => (
-                    <Toggle key={d.id} on={!!a.dietitians?.includes(d.id)} onClick={() => setRule("dietitians", toggleIn(a.dietitians, d.id))}>
-                      <Avatar name={d.name || d.email} image={d.image} size={18} />{d.name || d.email}
-                    </Toggle>
-                  ))}
-                </div>
+                <p className="text-xs text-muted">Goal</p>
+                <div className="flex flex-wrap gap-1.5">{Object.entries(GOALS).map(([id, label]) => <Toggle key={id} on={!!a.goals?.includes(id)} onClick={() => setRule("goals", toggleIn(a.goals, id))}>{label}</Toggle>)}</div>
               </div>
-            ) : null}
-            {options?.plans?.length ? (
               <div className="space-y-1.5">
-                <p className="text-xs text-muted">Only members on</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {options.plans.map((p) => (
-                    <Toggle key={p.id} on={!!a.plans?.includes(p.id)} onClick={() => setRule("plans", toggleIn(a.plans, p.id))}>{p.name}{p.active ? "" : " (off)"}</Toggle>
-                  ))}
-                </div>
+                <p className="text-xs text-muted">Sex</p>
+                <div className="flex flex-wrap gap-1.5">{Object.entries(SEXES).map(([id, label]) => <Toggle key={id} on={!!a.sexes?.includes(id)} onClick={() => setRule("sexes", toggleIn(a.sexes, id))}>{label}</Toggle>)}</div>
               </div>
-            ) : null}
-            <p className="text-xs leading-5 text-muted">Nothing picked in a row means it does not narrow anything. Members who have not answered a question are left out by a rule on it. Invitations are not limited by the rules.</p>
-          </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="Age from"><Input type="number" min={13} max={100} value={a.ageMin ?? ""} onChange={(e) => setRule("ageMin", age(e.target.value))} placeholder="Any" /></Field>
+                <Field label="Age to"><Input type="number" min={13} max={100} value={a.ageMax ?? ""} onChange={(e) => setRule("ageMax", age(e.target.value))} placeholder="Any" /></Field>
+              </div>
+              <More open={moreFilters} onToggle={() => setMoreFilters((v) => !v)}>More filters</More>
+              {moreFilters ? (
+                <div className="space-y-4">
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <PlacePicker label="States" value={a.states} options={options?.states} onChange={(v) => setRule("states", v)} />
+                    <PlacePicker label="Cities" value={a.cities} options={options?.cities} onChange={(v) => setRule("cities", v)} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <p className="text-xs text-muted">Gym</p>
+                    <Segmented label="Gym" value={a.gym ?? null} onChange={(v) => setRule("gym", v)} options={[{ id: null, label: "Any" }, { id: true, label: "Goes to a gym" }, { id: false, label: "Trains at home" }]} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <p className="text-xs text-muted">Diet</p>
+                    <div className="flex flex-wrap gap-1.5">{Object.entries(DIETS).map(([id, label]) => <Toggle key={id} on={!!a.diets?.includes(id)} onClick={() => setRule("diets", toggleIn(a.diets, id))}>{label}</Toggle>)}</div>
+                  </div>
+                  {options?.dietitians?.length ? (
+                    <div className="space-y-1.5">
+                      <p className="text-xs text-muted">Only clients of</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {options.dietitians.map((d) => (
+                          <Toggle key={d.id} on={!!a.dietitians?.includes(d.id)} onClick={() => setRule("dietitians", toggleIn(a.dietitians, d.id))}>
+                            <Avatar name={d.name || d.email} image={d.image} size={18} />{d.name || d.email}
+                          </Toggle>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null}
+                  {options?.plans?.length ? (
+                    <div className="space-y-1.5">
+                      <p className="text-xs text-muted">Only members on</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {options.plans.map((p) => (
+                          <Toggle key={p.id} on={!!a.plans?.includes(p.id)} onClick={() => setRule("plans", toggleIn(a.plans, p.id))}>{p.name}{p.active ? "" : " (off)"}</Toggle>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
 
           <div className="space-y-4 border-t border-line pt-5">
-            <p className="text-xs leading-5 text-muted">A new community starts with two groups: Announcements (only the team writes) and General (everyone). Add or change groups on its Groups tab.</p>
-            <Field label="Size limit (optional)" hint="Empty for no limit.">
-              <Input type="number" min={2} max={100000} value={form.capacity} onChange={(e) => set("capacity", e.target.value)} placeholder="No limit" className="sm:max-w-48" />
-            </Field>
-            <div className="space-y-1.5">
-              <p className="text-sm font-semibold text-zinc-200">Hosts</p>
-              <p className="text-xs text-muted">Dietitians who run it: approve requests, invite their clients, mute and remove people, add missions.</p>
-              <div className="flex flex-wrap gap-1.5 pt-1">
-                {(options?.dietitians ?? []).map((d) => (
-                  <Toggle key={d.id} on={form.hosts.includes(d.id)} onClick={() => set("hosts", toggleIn(form.hosts, d.id))}>
-                    <Avatar name={d.name || d.email} image={d.image} size={18} />{d.name || d.email}
-                  </Toggle>
-                ))}
-                {options && !options.dietitians.length ? <p className="text-xs text-muted">No dietitians yet.</p> : null}
+            <More open={moreSettings} onToggle={() => setMoreSettings((v) => !v)}>More settings (hosts, rules, limit)</More>
+            {moreSettings ? (
+              <div className="space-y-5">
+                <Field label="House rules (optional)"><Textarea rows={2} value={form.rules} onChange={(e) => set("rules", e.target.value)} maxLength={600} placeholder="Be kind. No selling. Keep health details for your dietitian." /></Field>
+                <Field label="Size limit (optional)" hint="Empty for no limit.">
+                  <Input type="number" min={2} max={100000} value={form.capacity} onChange={(e) => set("capacity", e.target.value)} placeholder="No limit" className="sm:max-w-48" />
+                </Field>
+                <div className="space-y-1.5">
+                  <p className="text-sm font-semibold text-fg-2">Hosts</p>
+                  <p className="text-xs text-muted">Dietitians who run this community.</p>
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {(options?.dietitians ?? []).map((d) => (
+                      <Toggle key={d.id} on={form.hosts.includes(d.id)} onClick={() => set("hosts", toggleIn(form.hosts, d.id))}>
+                        <Avatar name={d.name || d.email} image={d.image} size={18} />{d.name || d.email}
+                      </Toggle>
+                    ))}
+                    {options && !options.dietitians.length ? <p className="text-xs text-muted">No dietitians yet.</p> : null}
+                  </div>
+                </div>
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <p className="text-sm font-semibold text-fg-2">Active</p>
+                    <p className="text-xs text-muted">Switched off, members do not see it; everything is kept.</p>
+                  </div>
+                  <Switch checked={form.active} onChange={(v) => set("active", v)} label="Active" />
+                </div>
               </div>
-            </div>
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <p className="text-sm font-semibold text-zinc-200">Active</p>
-                <p className="text-xs text-muted">Switched off, members do not see it; everything is kept.</p>
-              </div>
-              <Switch checked={form.active} onChange={(v) => set("active", v)} label="Active" />
-            </div>
+            ) : null}
           </div>
           {problem ? <Alert>{problem}</Alert> : null}
         </form>

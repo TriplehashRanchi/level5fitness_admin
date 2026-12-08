@@ -27,7 +27,7 @@ function Fact({ label, children }) {
   return (
     <div className="rounded-2xl border border-line bg-card-2/60 p-4">
       <p className="text-xs font-medium text-muted">{label}</p>
-      <p className="mt-1 text-lg font-semibold tabular-nums text-white">{children}</p>
+      <p className="mt-1 text-lg font-semibold tabular-nums text-fg">{children}</p>
     </div>
   );
 }
@@ -149,7 +149,7 @@ export default function ClientWeekly({ memberId }) {
       action={
         <div className="flex items-center gap-2">
           <Button size="sm" variant="secondary" aria-label="Earlier week" onClick={() => setWeekStart((s) => addDays(s, -7))}>←</Button>
-          <span className="min-w-36 text-center text-sm font-semibold text-white">{short(weekStart)} to {short(addDays(weekStart, 6))}{weekStart === thisWeek ? " (this week)" : ""}</span>
+          <span className="min-w-36 text-center text-sm font-semibold text-fg">{short(weekStart)} to {short(addDays(weekStart, 6))}{weekStart === thisWeek ? " (this week)" : ""}</span>
           <Button size="sm" variant="secondary" aria-label="Later week" disabled={weekStart >= addDays(thisWeek, 14)} onClick={() => setWeekStart((s) => addDays(s, 7))}>→</Button>
         </div>
       }
@@ -166,7 +166,7 @@ export default function ClientWeekly({ memberId }) {
           </ul>
 
           <div>
-            <h3 className="mb-3 text-sm font-semibold text-zinc-200">Agreed actions</h3>
+            <h3 className="mb-3 text-sm font-semibold text-fg-2">Agreed actions</h3>
             <ActionsEditor key={`${card.weekStart}-${card.actions.map((a) => a.id).join()}`} memberId={memberId} card={card} today={today} onSaved={reload} />
           </div>
 
@@ -181,7 +181,7 @@ export default function ClientWeekly({ memberId }) {
           ) : null}
 
           <div>
-            <h3 className="mb-3 text-sm font-semibold text-zinc-200">Your review of this week</h3>
+            <h3 className="mb-3 text-sm font-semibold text-fg-2">Your review of this week</h3>
             <ReviewForm key={`r-${card.weekStart}-${card.review?.reviewedAt ?? "new"}`} memberId={memberId} card={card} today={today} onSaved={reload} />
           </div>
         </div>

@@ -54,7 +54,7 @@ export default function ClientJourney({ memberId, lifecycle, onChanged }) {
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-3">
             <Badge tone={s.tone}>{s.label}</Badge>
-            <p className="text-sm text-zinc-300">{s.hint}</p>
+            <p className="text-sm text-fg-3">{s.hint}</p>
           </div>
           {lifecycle.override ? (
             <Alert tone="info" action={<Button size="sm" variant="secondary" loading={busy} onClick={() => run(() => api(`/dietitian/clients/${enc}/lifecycle`, { method: "DELETE" }))}>Use the system&apos;s answer</Button>}>
@@ -64,15 +64,15 @@ export default function ClientJourney({ memberId, lifecycle, onChanged }) {
         </div>
       )}
 
-      <h3 className="mb-2 mt-7 text-sm font-semibold text-zinc-200">Cases</h3>
+      <h3 className="mb-2 mt-7 text-sm font-semibold text-fg-2">Cases</h3>
       {cases.error ? <Alert>{messageOf(cases.error)}</Alert> : null}
       {cases.data && cases.data.cases.length === 0 ? <p className="text-sm text-muted">No cases for this client.</p> : null}
       <ul className="divide-y divide-line">
         {(cases.data?.cases ?? []).map((c) => (
           <li key={c.id}>
-            <button type="button" onClick={() => setOpenId(c.id)} className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 py-3 text-left hover:bg-white/[0.03]">
+            <button type="button" onClick={() => setOpenId(c.id)} className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 py-3 text-left hover:bg-fg/[0.03]">
               <Badge tone={STATUS[c.status].tone}>{STATUS[c.status].label}</Badge>
-              <span className="text-sm font-medium text-white">{c.label}</span>
+              <span className="text-sm font-medium text-fg">{c.label}</span>
               <Badge tone={SEVERITY[c.severity].tone}>{SEVERITY[c.severity].label}</Badge>
               <span className="ml-auto text-xs text-muted">{c.status === "resolved" ? `Resolved ${timeAgo(c.resolvedAt)}` : `Opened ${timeAgo(c.openedAt)}`}</span>
             </button>

@@ -62,14 +62,14 @@ export default function ClientOverview({ stats, days, targets, today, ready }) {
                 if (!ready || d.missing) {
                   return (
                     <tr key={d.day}>
-                      <th scope="row" className={cx("px-2 py-2 text-left font-semibold", d.day === today ? "text-brand" : "text-white")}>{weekdayShort(d.day)} {dayNumber(d.day)}</th>
+                      <th scope="row" className={cx("px-2 py-2 text-left font-semibold", d.day === today ? "text-brand" : "text-fg")}>{weekdayShort(d.day)} {dayNumber(d.day)}</th>
                       {[0, 1, 2, 3, 4].map((i) => <td key={i} className="px-2 py-2 text-center text-xs text-muted">{ready ? "–" : <span className="skeleton inline-block h-6 w-16 rounded-lg align-middle" />}</td>)}
                     </tr>
                   );
                 }
                 return (
                   <tr key={d.day}>
-                    <th scope="row" className={cx("px-2 py-2 text-left font-semibold", d.day === today ? "text-brand" : "text-white")}>{weekdayShort(d.day)} {dayNumber(d.day)}</th>
+                    <th scope="row" className={cx("px-2 py-2 text-left font-semibold", d.day === today ? "text-brand" : "text-fg")}>{weekdayShort(d.day)} {dayNumber(d.day)}</th>
                     <Cell label="Steps" tone={rate(num(d.steps), t.steps)}>{nf.format(num(d.steps))}</Cell>
                     <Cell label="Water" tone={rate(num(d.waterMl), t.waterMl)}>{nf.format(num(d.waterMl))} ml</Cell>
                     <Cell label="Meals" tone={num(d.meals) > 0 ? "good" : "bad"}>{num(d.meals)}</Cell>
@@ -90,7 +90,7 @@ export default function ClientOverview({ stats, days, targets, today, ready }) {
             <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-good" />Met target</span>
             <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-warn" />Partly</span>
             <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-accent" />None or missed</span>
-            <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-white/20" />No target or nothing planned</span>
+            <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-fg/20" />No target or nothing planned</span>
           </p>
         </div>
       )}

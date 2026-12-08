@@ -34,11 +34,11 @@ function WorkspacePreview() {
           <div className={styles.previewHeading}><div><small>THE BIGGER PICTURE</small><h2>A little more clarity.</h2></div><span className={styles.previewTag}>Staff console</span></div>
           <div className={styles.orbitPanel}>
             <svg className={styles.orbit} viewBox="0 0 300 230" fill="none" aria-hidden="true">
-              <circle cx="150" cy="115" r="88" stroke="#303930" strokeWidth="1" />
-              <circle cx="150" cy="115" r="68" stroke="#3ddc68" strokeWidth="18" strokeDasharray="295 133" transform="rotate(-90 150 115)" />
-              <circle cx="150" cy="115" r="68" stroke="#3ddc68" strokeOpacity=".1" strokeWidth="18" />
-              <path d="M124 102v26m52-26v26m-61-20v14m70-14v14m-61-7h52" stroke="#f3f5e9" strokeWidth="5" strokeLinecap="round" />
-              <circle cx="150" cy="27" r="4" fill="#3ddc68" />
+              <circle cx="150" cy="115" r="88" stroke="#d5e3da" strokeWidth="1" />
+              <circle cx="150" cy="115" r="68" stroke="#15803d" strokeWidth="18" strokeDasharray="295 133" transform="rotate(-90 150 115)" />
+              <circle cx="150" cy="115" r="68" stroke="#15803d" strokeOpacity=".1" strokeWidth="18" />
+              <path d="M124 102v26m52-26v26m-61-20v14m70-14v14m-61-7h52" stroke="#0f1c14" strokeWidth="5" strokeLinecap="round" />
+              <circle cx="150" cy="27" r="4" fill="#15803d" />
             </svg>
             <div className={styles.orbitCaption}><span className={styles.miniLabel}>BUILT AROUND YOUR MEMBERS</span><strong>Care. Plan.<br />Progress.</strong><p>Give your team the space<br />to focus on people.</p></div>
           </div>

@@ -121,7 +121,7 @@ function Plans() {
   const set = (patch) => setEditing((p) => ({ ...p, ...patch }));
 
   const columns = [
-    { key: "name", header: "Plan", sort: (p) => p.name, cell: (p) => <div><p className="font-medium text-white">{p.name}</p>{p.description ? <p className="max-w-xs truncate text-xs text-muted">{p.description}</p> : null}</div> },
+    { key: "name", header: "Plan", sort: (p) => p.name, cell: (p) => <div><p className="font-medium text-fg">{p.name}</p>{p.description ? <p className="max-w-xs truncate text-xs text-muted">{p.description}</p> : null}</div> },
     { key: "days", header: "Length", nowrap: true, sort: (p) => p.durationDays, cell: (p) => `${p.durationDays} days` },
     { key: "price", header: "Price (shown only)", nowrap: true, sort: (p) => p.priceInr ?? -1, cell: (p) => money(p.priceInr) },
     { key: "active", header: "Status", nowrap: true, cell: (p) => (p.active ? <Badge tone="good">On sale</Badge> : <Badge tone="neutral">Retired</Badge>) },

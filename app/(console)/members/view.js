@@ -28,7 +28,7 @@ function AssignSelect({ label, value, onChange, disabled, children }) {
         onChange={(e) => onChange(e.target.value)}
         className={cx(
           "h-9 w-48 appearance-none truncate rounded-full border bg-transparent pl-3.5 pr-8 text-xs font-semibold transition-colors disabled:opacity-50",
-          value ? "border-line text-white hover:border-white/25" : "border-dashed border-warn/50 text-warn hover:border-warn"
+          value ? "border-line text-fg hover:border-fg/25" : "border-dashed border-warn/50 text-warn hover:border-warn"
         )}
       >
         {children}
@@ -214,8 +214,8 @@ function Members({ initialQuery }) {
       ) : null}
 
       {selected.size > 0 ? (
-        <div className="sticky bottom-5 z-20 mx-auto mt-5 flex w-fit max-w-full flex-wrap items-center gap-3 rounded-2xl border border-brand/30 bg-card-2 px-4 py-3 shadow-2xl shadow-black/60">
-          <span className="flex items-center gap-2 text-sm font-semibold text-white">
+        <div className="sticky bottom-5 z-20 mx-auto mt-5 flex w-fit max-w-full flex-wrap items-center gap-3 rounded-2xl border border-brand/30 bg-card-2 px-4 py-3 shadow-2xl shadow-black/10">
+          <span className="flex items-center gap-2 text-sm font-semibold text-fg">
             <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-brand px-1.5 text-xs font-bold tabular-nums text-ink">{selected.size}</span>
             selected
           </span>
@@ -227,7 +227,7 @@ function Members({ initialQuery }) {
           </AssignSelect>
           <Button size="sm" onClick={bulkAssign} loading={bulkBusy} disabled={!targetId || selected.size > 100}>Assign</Button>
           <Button variant="ghost" size="sm" onClick={() => setSelected(new Set())} disabled={bulkBusy}>Clear</Button>
-          {selected.size > 100 ? <span className="text-xs text-amber-300">Up to 100 at a time.</span> : null}
+          {selected.size > 100 ? <span className="text-xs text-amber-700">Up to 100 at a time.</span> : null}
         </div>
       ) : null}
 

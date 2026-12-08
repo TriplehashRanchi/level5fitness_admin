@@ -13,10 +13,10 @@ import { Alert, Avatar, Button, buttonClass, cx, PageHeader, Skeleton } from "@/
 // The dashboard: black page, near-black panels, green for what is alive. Every number on it comes from
 // the gym's own records; where there is no data for something, the panel says so instead of inventing it.
 
-const BRAND = "#3ddc68";
-const SKY = "#38bdf8";
-const VIOLET = "#a78bfa";
-const AMBER = "#fbbf24";
+const BRAND = "#15803d";
+const SKY = "#0369a1";
+const VIOLET = "#7c3aed";
+const AMBER = "#b45309";
 const today = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short" });
 const dayMonth = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 
@@ -47,7 +47,7 @@ function Icon({ name, size = 18, className }) {
 
 /** The tinted square an icon sits in. */
 function Tile({ icon, tone = "quiet", size = 40 }) {
-  const tones = { brand: "bg-brand/12 text-brand", sky: "bg-sky/12 text-sky", violet: "bg-violet-400/12 text-violet-400", warn: "bg-warn/12 text-warn", bad: "bg-accent/12 text-accent", quiet: "bg-white/6 text-zinc-300" };
+  const tones = { brand: "bg-brand/12 text-brand", sky: "bg-sky/12 text-sky", violet: "bg-violet-400/12 text-violet-700", warn: "bg-warn/12 text-warn", bad: "bg-accent/12 text-accent", quiet: "bg-fg/6 text-fg-3" };
   return (
     <span className={cx("flex shrink-0 items-center justify-center rounded-xl", tones[tone])} style={{ width: size, height: size }}>
       <Icon name={icon} size={Math.round(size * 0.46)} />
@@ -62,8 +62,8 @@ function Panel({ className, children, ...rest }) {
 function PanelTitle({ icon, children, action, id }) {
   return (
     <div className="mb-4 flex items-center justify-between gap-3">
-      <h2 id={id} className="flex min-w-0 items-center gap-2.5 text-[15px] font-semibold text-white">
-        {icon ? <Icon name={icon} size={18} className="shrink-0 text-zinc-300" /> : null}
+      <h2 id={id} className="flex min-w-0 items-center gap-2.5 text-[15px] font-semibold text-fg">
+        {icon ? <Icon name={icon} size={18} className="shrink-0 text-fg-3" /> : null}
         <span className="truncate">{children}</span>
       </h2>
       {action}
@@ -76,7 +76,7 @@ const ViewAll = ({ href, children = "View all" }) => (
 );
 
 /** A small line that shows which way a figure has been going. Drawn only when there is a real series that moved. */
-function Spark({ values, color = "#a8b3ac" }) {
+function Spark({ values, color = "#7a8a80" }) {
   if (!values || values.length < 2 || values.every((v) => v === values[0])) return null;
   const w = 96;
   const h = 40;
@@ -135,14 +135,14 @@ function Stat({ icon, label, value, trend, note, spark, tone, color, hex }) {
     <Panel className="flex flex-col justify-between gap-4">
       <div className="flex items-center gap-3">
         <Tile icon={icon} tone={tone === "warn" ? "warn" : color ?? "quiet"} />
-        <p className="min-w-0 truncate text-sm font-medium text-zinc-200">{label}</p>
+        <p className="min-w-0 truncate text-sm font-medium text-fg-2">{label}</p>
       </div>
       <div className="flex items-end justify-between gap-3">
         <div className="min-w-0">
-          <p className={cx("text-3xl font-semibold tracking-tight tabular-nums", tone === "warn" ? "text-warn" : "text-white")}>{typeof value === "number" ? <CountUp value={value} /> : value}</p>
+          <p className={cx("text-3xl font-semibold tracking-tight tabular-nums", tone === "warn" ? "text-warn" : "text-fg")}>{typeof value === "number" ? <CountUp value={value} /> : value}</p>
           <p className="mt-1.5 truncate text-xs text-muted">
             {trend ? (
-              <span className={cx("mr-1.5 font-semibold", trend.dir === "up" ? "text-brand" : trend.dir === "down" ? "text-accent" : "text-zinc-300")}>
+              <span className={cx("mr-1.5 font-semibold", trend.dir === "up" ? "text-brand" : trend.dir === "down" ? "text-accent" : "text-fg-3")}>
                 {trend.dir === "up" ? "↑ " : trend.dir === "down" ? "↓ " : ""}{trend.text}
               </span>
             ) : null}
@@ -163,22 +163,22 @@ function Ring({ ratio, label, color = BRAND }) {
   return (
     <span className="relative flex h-11 w-11 shrink-0 items-center justify-center">
       <svg width="44" height="44" viewBox="0 0 44 44" className="absolute inset-0 -rotate-90" aria-hidden="true">
-        <circle cx="22" cy="22" r={r} fill="none" stroke="rgba(255,255,255,0.09)" strokeWidth="4" />
+        <circle cx="22" cy="22" r={r} fill="none" stroke="rgba(16,40,26,0.09)" strokeWidth="4" />
         {part > 0 ? <circle cx="22" cy="22" r={r} fill="none" stroke={color} strokeWidth="4" strokeLinecap="round" strokeDasharray={`${c * part} ${c}`} /> : null}
       </svg>
-      <span className="text-[10px] font-bold tabular-nums text-white">{label}</span>
+      <span className="text-[10px] font-bold tabular-nums text-fg">{label}</span>
     </span>
   );
 }
 
-const ROW = "flex items-center gap-3 rounded-xl bg-white/[0.03] px-3.5 py-3";
+const ROW = "flex items-center gap-3 rounded-xl bg-fg/[0.03] px-3.5 py-3";
 
 function TodayRow({ icon, title, detail, ring, tone }) {
   return (
     <li className={ROW}>
       <Tile icon={icon} size={36} tone={tone} />
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-semibold text-white">{title}</span>
+        <span className="block truncate text-sm font-semibold text-fg">{title}</span>
         <span className="block truncate text-xs text-muted">{detail}</span>
       </span>
       {ring}
@@ -213,8 +213,8 @@ function GrowthChart({ days }) {
       </defs>
       {[0, 1, 2, 3, 4].map((i) => (
         <g key={i}>
-          <line x1={left} x2={W - right} y1={y(step * i)} y2={y(step * i)} stroke="rgba(255,255,255,0.06)" />
-          <text x={left - 10} y={y(step * i) + 4.5} textAnchor="end" fontSize="13" fill="#8fa396">{step * i}</text>
+          <line x1={left} x2={W - right} y1={y(step * i)} y2={y(step * i)} stroke="rgba(16,40,26,0.06)" />
+          <text x={left - 10} y={y(step * i) + 4.5} textAnchor="end" fontSize="13" fill="#5b6b61">{step * i}</text>
         </g>
       ))}
       {days.map((d, i) => {
@@ -223,9 +223,9 @@ function GrowthChart({ days }) {
         const joined = (d.joined / ceil) * plotH;
         return (
           <g key={d.day}>
-            {h > 0 ? <rect className="rise" style={{ animationDelay: `${i * 16}ms` }} x={x} y={y(d.total)} width={barW} height={h} rx="2.5" fill="url(#growthBar)" /> : <rect x={x} y={y(0) - 2} width={barW} height="2" rx="1" fill="rgba(255,255,255,0.12)" />}
+            {h > 0 ? <rect className="rise" style={{ animationDelay: `${i * 16}ms` }} x={x} y={y(d.total)} width={barW} height={h} rx="2.5" fill="url(#growthBar)" /> : <rect x={x} y={y(0) - 2} width={barW} height="2" rx="1" fill="rgba(16,40,26,0.12)" />}
             {joined > 0 ? <rect className="rise" style={{ animationDelay: `${i * 16 + 300}ms` }} x={x} y={y(d.joined)} width={barW} height={joined} rx="2.5" fill={BRAND} /> : null}
-            {(days.length - 1 - i) % 5 === 0 ? <text x={x + barW / 2} y={H - 8} textAnchor="middle" fontSize="13" fill="#8fa396">{dayMonth.format(new Date(`${d.day}T00:00:00Z`))}</text> : null}
+            {(days.length - 1 - i) % 5 === 0 ? <text x={x + barW / 2} y={H - 8} textAnchor="middle" fontSize="13" fill="#5b6b61">{dayMonth.format(new Date(`${d.day}T00:00:00Z`))}</text> : null}
           </g>
         );
       })}
@@ -256,7 +256,7 @@ function ActivityHeat({ rows, todayKey }) {
   const top = 18;
   const W = left + weeks * (CW + GAP);
   const H = top + 7 * (CH + GAP);
-  const fill = (n) => (n === 0 ? "rgba(255,255,255,0.06)" : `rgba(167,139,250,${[0, 0.28, 0.5, 0.75, 1][Math.min(4, Math.ceil((n / max) * 4))]})`);
+  const fill = (n) => (n === 0 ? "rgba(16,40,26,0.06)" : `rgba(124,58,237,${[0, 0.28, 0.5, 0.75, 1][Math.min(4, Math.ceil((n / max) * 4))]})`);
   const cells = [];
   const labels = [];
   let lastMonth = -1;
@@ -275,8 +275,8 @@ function ActivityHeat({ rows, todayKey }) {
   return (
     <div>
       <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={`${total} workouts logged in the last 12 weeks`}>
-        {["Mon", "Wed", "Fri"].map((l, i) => <text key={l} x={0} y={top + i * 2 * (CH + GAP) + CH - 5} fontSize="12" fill="#8fa396">{l}</text>)}
-        {labels.map((l) => <text key={l.w} x={left + l.w * (CW + GAP)} y={11} fontSize="12" fill="#8fa396">{l.text}</text>)}
+        {["Mon", "Wed", "Fri"].map((l, i) => <text key={l} x={0} y={top + i * 2 * (CH + GAP) + CH - 5} fontSize="12" fill="#5b6b61">{l}</text>)}
+        {labels.map((l) => <text key={l.w} x={left + l.w * (CW + GAP)} y={11} fontSize="12" fill="#5b6b61">{l.text}</text>)}
         {cells.map((c) => (
           <rect key={c.key} className="pop-in" style={{ animationDelay: `${c.w * 35}ms` }} x={c.x} y={c.y} width={CW} height={CH} rx="5" fill={fill(c.n)}>
             <title>{`${c.n} workout${c.n === 1 ? "" : "s"} · ${dayMonth.format(new Date(`${c.key}T00:00:00Z`))}`}</title>
@@ -286,7 +286,7 @@ function ActivityHeat({ rows, todayKey }) {
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-muted">
         <span>{total ? `${total} workout${total === 1 ? "" : "s"} logged in 12 weeks` : "No workouts logged yet"}</span>
         <span className="flex items-center gap-1.5" aria-hidden="true">
-          Less {[0, 1, 2, 3, 4].map((l) => <span key={l} className="h-3 w-5 rounded-[4px]" style={{ background: l === 0 ? "rgba(255,255,255,0.06)" : `rgba(167,139,250,${[0, 0.28, 0.5, 0.75, 1][l]})` }} />)} More
+          Less {[0, 1, 2, 3, 4].map((l) => <span key={l} className="h-3 w-5 rounded-[4px]" style={{ background: l === 0 ? "rgba(16,40,26,0.06)" : `rgba(124,58,237,${[0, 0.28, 0.5, 0.75, 1][l]})` }} />)} More
         </span>
       </div>
     </div>
@@ -305,7 +305,7 @@ function GoalDonut({ goals }) {
     <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
       <div className="relative h-36 w-36 shrink-0" role="img" aria-label={order.map((g) => `${GOAL_NAMES[g.key]}: ${g.n}`).join(", ")}>
         <svg viewBox="0 0 100 100" className="-rotate-90">
-          <circle cx="50" cy="50" r="38" fill="none" stroke="rgba(255,255,255,0.07)" strokeWidth="12" />
+          <circle cx="50" cy="50" r="38" fill="none" stroke="rgba(16,40,26,0.07)" strokeWidth="12" />
           {order.map((g) => {
             if (!g.n) return null;
             const part = (g.n / total) * 100;
@@ -315,7 +315,7 @@ function GoalDonut({ goals }) {
           })}
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-3xl font-semibold tabular-nums text-white"><CountUp value={total} /></span>
+          <span className="text-3xl font-semibold tabular-nums text-fg"><CountUp value={total} /></span>
           <span className="text-[11px] text-muted">members</span>
         </div>
       </div>
@@ -323,8 +323,8 @@ function GoalDonut({ goals }) {
         {order.map((g) => (
           <li key={g.key} className="flex items-center gap-3 text-sm">
             <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: GOAL_COLORS[g.key] }} aria-hidden="true" />
-            <span className="flex-1 text-zinc-200">{GOAL_NAMES[g.key]}</span>
-            <span className="font-semibold tabular-nums text-white">{g.n}</span>
+            <span className="flex-1 text-fg-2">{GOAL_NAMES[g.key]}</span>
+            <span className="font-semibold tabular-nums text-fg">{g.n}</span>
             <span className="w-10 text-right text-xs tabular-nums text-muted">{total ? Math.round((g.n / total) * 100) : 0}%</span>
           </li>
         ))}
@@ -346,18 +346,18 @@ function Podium({ members }) {
         <div key={rank} className="flex min-w-0 flex-col items-center text-center">
           {m ? (
             <>
-              <span className={cx("rounded-full p-[3px]", rank === 1 ? "bg-brand" : "bg-white/20")}><Avatar name={m.name || m.email} image={m.image} size={size} /></span>
-              <p className="mt-2 w-full truncate text-xs font-semibold text-white">{(m.name || m.email).split(" ")[0]}</p>
+              <span className={cx("rounded-full p-[3px]", rank === 1 ? "bg-brand" : "bg-fg/20")}><Avatar name={m.name || m.email} image={m.image} size={size} /></span>
+              <p className="mt-2 w-full truncate text-xs font-semibold text-fg">{(m.name || m.email).split(" ")[0]}</p>
               <p className="text-[11px] text-muted">{m.workouts} workout{m.workouts === 1 ? "" : "s"}</p>
             </>
           ) : (
             <>
-              <span className="flex items-center justify-center rounded-full border border-dashed border-white/15" style={{ width: size + 6, height: size + 6 }} />
+              <span className="flex items-center justify-center rounded-full border border-dashed border-fg/15" style={{ width: size + 6, height: size + 6 }} />
               <p className="mt-2 text-xs text-muted">–</p>
               <p className="text-[11px] text-transparent">.</p>
             </>
           )}
-          <div className={cx("rise mt-3 flex w-full items-start justify-center rounded-t-xl pt-2 text-lg font-bold", rank === 1 ? "bg-gradient-to-b from-brand to-[#1c7a3a] text-ink" : "bg-gradient-to-b from-white/20 to-white/5 text-white")} style={{ height: h, animationDelay: `${(rank - 1) * 120}ms` }}>
+          <div className={cx("rise mt-3 flex w-full items-start justify-center rounded-t-xl pt-2 text-lg font-bold", rank === 1 ? "bg-gradient-to-b from-brand to-[#0f5c2c] text-ink" : "bg-gradient-to-b from-fg/20 to-fg/5 text-fg")} style={{ height: h, animationDelay: `${(rank - 1) * 120}ms` }}>
             {rank}
           </div>
         </div>
@@ -375,11 +375,11 @@ function DietitianLoad({ rows }) {
         <li key={d.id} className={d.disabled ? "opacity-50" : undefined}>
           <div className="mb-1.5 flex items-center gap-2.5">
             <Avatar name={d.name || d.email} image={d.image} size={26} />
-            <span className="min-w-0 flex-1 truncate text-sm font-semibold text-white">{d.name || d.email}</span>
-            <span className="text-xs tabular-nums text-zinc-200">{d.disabled ? "Disabled" : `${d.clients} client${d.clients === 1 ? "" : "s"}`}</span>
+            <span className="min-w-0 flex-1 truncate text-sm font-semibold text-fg">{d.name || d.email}</span>
+            <span className="text-xs tabular-nums text-fg-2">{d.disabled ? "Disabled" : `${d.clients} client${d.clients === 1 ? "" : "s"}`}</span>
           </div>
-          <div className="h-2 overflow-hidden rounded-full bg-white/[0.07]">
-            <div className="grow-x h-full rounded-full bg-gradient-to-r from-[#1d6f96] to-sky" style={{ width: `${Math.max(d.clients ? 4 : 0, (d.clients / scale) * 100)}%`, animationDelay: `${i * 90}ms` }} />
+          <div className="h-2 overflow-hidden rounded-full bg-fg/[0.07]">
+            <div className="grow-x h-full rounded-full bg-gradient-to-r from-[#7dc3e8] to-sky" style={{ width: `${Math.max(d.clients ? 4 : 0, (d.clients / scale) * 100)}%`, animationDelay: `${i * 90}ms` }} />
           </div>
         </li>
       ))}
@@ -400,7 +400,7 @@ function Loading() {
 function Failure({ error, reload }) {
   return (
     <Panel className="max-w-xl">
-      <h2 className="text-lg font-semibold text-white">We couldn’t load the overview</h2>
+      <h2 className="text-lg font-semibold text-fg">We couldn’t load the overview</h2>
       <p className="mb-5 mt-2 text-sm text-muted">The figures are unavailable until we can reach your records.</p>
       <Alert action={<Button variant="secondary" size="sm" onClick={reload}>Try again</Button>}>{messageOf(error)}</Alert>
     </Panel>
@@ -411,12 +411,12 @@ function Failure({ error, reload }) {
 function TaskRow({ href, tone, icon, title, detail }) {
   return (
     <li>
-      <Link href={href} className={cx(ROW, "group transition-colors hover:bg-white/[0.06]")}>
+      <Link href={href} className={cx(ROW, "group transition-colors hover:bg-fg/[0.06]")}>
         <span className={cx("flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-ink", tone === "bad" ? "bg-accent" : tone === "warn" ? "bg-warn" : "bg-brand")}>
           <Icon name={icon} size={14} />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-semibold text-white">{title}</span>
+          <span className="block truncate text-sm font-semibold text-fg">{title}</span>
           <span className="block truncate text-xs text-muted">{detail}</span>
         </span>
         <Icon name="arrow" size={15} className="shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-brand" />
@@ -431,10 +431,10 @@ function QuickAction({ href, icon, label, primary }) {
       href={href}
       className={cx(
         "flex min-h-[84px] flex-col items-center justify-center gap-2 rounded-xl border px-2 text-center text-xs font-semibold transition-colors",
-        primary ? "border-white/20 bg-white/[0.07] text-white hover:bg-white/[0.12]" : "border-line bg-white/[0.03] text-zinc-200 hover:border-brand/40 hover:text-white"
+        primary ? "border-fg/20 bg-fg/[0.07] text-fg hover:bg-fg/[0.12]" : "border-line bg-fg/[0.03] text-fg-2 hover:border-brand/40 hover:text-fg"
       )}
     >
-      <Icon name={icon} size={20} className="text-zinc-300" />
+      <Icon name={icon} size={20} className="text-fg-3" />
       {label}
     </Link>
   );
@@ -445,19 +445,19 @@ function PersonRow({ href, name, image, line, online, right }) {
     <>
       <span className="relative shrink-0"><Avatar name={name} image={image} size={36} />{online ? <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-card bg-good" aria-hidden="true" /> : null}</span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-semibold text-white">{name}</span>
+        <span className="block truncate text-sm font-semibold text-fg">{name}</span>
         <span className="block truncate text-xs text-muted">{line}</span>
       </span>
       {right}
     </>
   );
-  return <li>{href ? <Link href={href} className={cx(ROW, "transition-colors hover:bg-white/[0.06]")}>{body}</Link> : <div className={ROW}>{body}</div>}</li>;
+  return <li>{href ? <Link href={href} className={cx(ROW, "transition-colors hover:bg-fg/[0.06]")}>{body}</Link> : <div className={ROW}>{body}</div>}</li>;
 }
 
-const Nothing = ({ children }) => <p className="rounded-xl bg-white/[0.03] px-4 py-6 text-center text-xs leading-5 text-muted">{children}</p>;
+const Nothing = ({ children }) => <p className="rounded-xl bg-fg/[0.03] px-4 py-6 text-center text-xs leading-5 text-muted">{children}</p>;
 
 const DateChip = () => (
-  <span className="inline-flex items-center gap-2 rounded-xl border border-line bg-card px-3.5 py-2 text-sm font-medium text-zinc-200">
+  <span className="inline-flex items-center gap-2 rounded-xl border border-line bg-card px-3.5 py-2 text-sm font-medium text-fg-2">
     <Icon name="calendar" size={16} className="text-muted" />
     {today.format(new Date())}
   </span>

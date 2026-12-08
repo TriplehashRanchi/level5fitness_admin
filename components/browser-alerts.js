@@ -68,7 +68,7 @@ export default function BrowserAlerts() {
     <div className="px-3 py-2.5">
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-white">Alerts on this computer</p>
+          <p className="text-sm font-semibold text-fg">Alerts on this computer</p>
           <p className="mt-0.5 text-xs leading-4 text-muted">{note}</p>
         </div>
         <button

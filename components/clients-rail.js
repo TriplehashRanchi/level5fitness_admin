@@ -11,7 +11,7 @@ import { Avatar, cx, Skeleton } from "@/components/ui";
 /** Where a client stands this week, as one coloured dot: on track (70%+), behind, or no plan yet. */
 function dotOf(c) {
   const percent = adherencePercent(c.done7, c.planned7);
-  if (percent == null) return { color: "bg-white/25", label: "No plan yet", percent };
+  if (percent == null) return { color: "bg-fg/25", label: "No plan yet", percent };
   if (percent >= 70) return { color: "bg-brand", label: "On track", percent };
   return { color: "bg-accent", label: "Falling behind", percent };
 }
@@ -39,13 +39,13 @@ export default function ClientsRail() {
     <aside aria-label="Your clients" className="sticky top-[var(--bar)] hidden h-[calc(100dvh-var(--bar))] flex-col border-r border-line bg-ink xl:flex">
       <div className="shrink-0 px-4 pb-3 pt-5">
         <div className="flex items-center justify-between gap-3 px-1">
-          <h2 className="text-[15px] font-semibold text-white">Your clients</h2>
+          <h2 className="text-[15px] font-semibold text-fg">Your clients</h2>
           {data ? <span className="rounded-full bg-brand/15 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-brand">{clients.length}</span> : null}
         </div>
         <label className="relative mt-3 block">
           <span className="sr-only">Search your clients</span>
           <svg className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></svg>
-          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search" className="w-full rounded-full border border-line bg-card-2 py-2 pl-10 pr-4 text-sm text-white placeholder:text-muted focus:border-brand/60 focus:outline-none" />
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search" className="w-full rounded-full border border-line bg-card-2 py-2 pl-10 pr-4 text-sm text-fg placeholder:text-muted focus:border-brand/60 focus:outline-none" />
         </label>
       </div>
 
@@ -67,14 +67,14 @@ export default function ClientsRail() {
                   <Link
                     href={`/clients/${encodeURIComponent(c.id)}`}
                     aria-current={active ? "page" : undefined}
-                    className={cx("flex items-center gap-3 rounded-2xl border px-3 py-2.5 transition-colors", active ? "border-brand/40 bg-brand/15" : "border-transparent hover:bg-white/5")}
+                    className={cx("flex items-center gap-3 rounded-2xl border px-3 py-2.5 transition-colors", active ? "border-brand/40 bg-brand/15" : "border-transparent hover:bg-fg/5")}
                   >
                     <span className="relative shrink-0">
                       <Avatar name={c.name || c.email} image={c.image} size={38} />
                       {chat?.online ? <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-ink bg-good" aria-hidden="true" /> : null}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className={cx("block truncate text-sm", active || chat?.unread ? "font-bold text-white" : "font-semibold text-zinc-100")}>{c.name || c.email}</span>
+                      <span className={cx("block truncate text-sm", active || chat?.unread ? "font-bold text-fg" : "font-semibold text-fg-2")}>{c.name || c.email}</span>
                       <span className="mt-0.5 flex items-center gap-1.5 text-xs text-muted">
                         <span className={cx("h-1.5 w-1.5 shrink-0 rounded-full", dot.color)} aria-hidden="true" />
                         <span className="truncate">{dot.percent == null ? "No plan yet" : `${dot.percent}% plan`}{c.goal ? ` · ${GOAL_LABEL[c.goal] ?? ""}` : ""}</span>

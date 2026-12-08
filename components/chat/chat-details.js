@@ -14,14 +14,14 @@ function Fact({ label, children }) {
   return (
     <div className="flex items-baseline justify-between gap-3 py-2.5">
       <dt className="shrink-0 text-xs text-muted">{label}</dt>
-      <dd className="min-w-0 truncate text-right text-sm font-medium text-white">{children}</dd>
+      <dd className="min-w-0 truncate text-right text-sm font-medium text-fg">{children}</dd>
     </div>
   );
 }
 
 function Shortcut({ href, children }) {
   return (
-    <Link href={href} className="flex items-center justify-between gap-3 rounded-xl border border-line bg-card-2/60 px-3.5 py-2.5 text-sm font-medium text-white transition-colors hover:border-brand/40 hover:text-brand">
+    <Link href={href} className="flex items-center justify-between gap-3 rounded-xl border border-line bg-card-2/60 px-3.5 py-2.5 text-sm font-medium text-fg transition-colors hover:border-brand/40 hover:text-brand">
       {children}
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
     </Link>
@@ -44,10 +44,10 @@ function ClientFacts({ id }) {
       <Heading>Diet plan, last 7 days</Heading>
       <div className="rounded-2xl border border-line bg-card-2/60 p-4">
         <div className="flex items-baseline justify-between gap-3">
-          <p className={cx("text-2xl font-semibold tabular-nums", percent == null ? "text-muted" : percent >= 70 ? "text-brand" : "text-white")}>{percent == null ? "–" : `${percent}%`}</p>
+          <p className={cx("text-2xl font-semibold tabular-nums", percent == null ? "text-muted" : percent >= 70 ? "text-brand" : "text-fg")}>{percent == null ? "–" : `${percent}%`}</p>
           <p className="text-xs text-muted">{data.adherence?.planned ? `${data.adherence.done} of ${data.adherence.planned} items done` : "Nothing planned"}</p>
         </div>
-        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10"><div className={cx("h-full rounded-full", percent != null && percent >= 70 ? "bg-brand" : "bg-warn")} style={{ width: `${Math.min(100, percent ?? 0)}%` }} /></div>
+        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-fg/10"><div className={cx("h-full rounded-full", percent != null && percent >= 70 ? "bg-brand" : "bg-warn")} style={{ width: `${Math.min(100, percent ?? 0)}%` }} /></div>
       </div>
 
       <Heading>About</Heading>
@@ -68,7 +68,7 @@ function ClientFacts({ id }) {
       {p.medicalNotes ? (
         <>
           <Heading>Medical notes</Heading>
-          <p className="mt-2 whitespace-pre-line text-xs leading-5 text-zinc-300">{p.medicalNotes}</p>
+          <p className="mt-2 whitespace-pre-line text-xs leading-5 text-fg-3">{p.medicalNotes}</p>
         </>
       ) : null}
 
@@ -115,14 +115,14 @@ export default function ChatDetails({ c, isAdmin, onClose }) {
   return (
     <div className="chat-scroll h-full overflow-y-auto p-5">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-white">Details</h2>
-        <button type="button" onClick={onClose} aria-label="Hide details" className="flex h-8 w-8 items-center justify-center rounded-full text-muted hover:bg-white/5 hover:text-white">
+        <h2 className="text-sm font-semibold text-fg">Details</h2>
+        <button type="button" onClick={onClose} aria-label="Hide details" className="flex h-8 w-8 items-center justify-center rounded-full text-muted hover:bg-fg/5 hover:text-fg">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       </div>
       <div className="mt-4 flex flex-col items-center text-center">
         <span className="relative"><Avatar name={c.name} image={c.image} size={84} /><OnlineDot online={c.online} className="h-4 w-4 border-panel" /></span>
-        <p className="mt-3 max-w-full truncate text-base font-semibold text-white">{c.name}</p>
+        <p className="mt-3 max-w-full truncate text-base font-semibold text-fg">{c.name}</p>
         {c.kind === "staff" && !isAdmin ? <p className="text-xs text-muted">Gym management</p> : c.email && c.email !== c.name ? <p className="max-w-full truncate text-xs text-muted">{c.email}</p> : null}
         <div className="mt-2"><Badge tone={c.kind === "client" ? "brand" : "sky"}>{c.kind === "client" ? "Your client" : isAdmin ? "Dietitian" : "Admin"}</Badge></div>
       </div>

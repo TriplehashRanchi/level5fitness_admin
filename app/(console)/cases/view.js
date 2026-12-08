@@ -41,7 +41,7 @@ export default function CasesPage() {
       key: "why", header: "Why", sort: (c) => c.label,
       cell: (c) => (
         <div>
-          <p className="font-medium text-white">{c.label}</p>
+          <p className="font-medium text-fg">{c.label}</p>
           {c.detail ? <p className="mt-0.5 max-w-xs truncate text-xs text-muted">{c.detail}</p> : null}
         </div>
       ),
