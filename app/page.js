@@ -84,7 +84,7 @@ export default function Home() {
         <section id="questions" className={`${styles.faqSection} ${styles.container}`} aria-labelledby="faq-title"><div><span className={styles.eyebrow}>GOOD TO KNOW</span><h2 id="faq-title">A little clarity<br />before you start.</h2></div><div className={styles.faqList}>{questions.map(([question, answer]) => <details key={question}><summary>{question}<span aria-hidden="true">+</span></summary><p>{answer}</p></details>)}</div></section>
         <section className={`${styles.finalCta} ${styles.container}`} aria-labelledby="start-title"><div><span className={styles.miniLabel}>READY WHEN YOU ARE</span><h2 id="start-title">Let’s make a stronger day.</h2><p>Your members. Your team. Your L5 workspace.</p></div><Link href="/login" className={styles.darkCta}>Sign in to L5 Fitness <ConsoleIcon name="arrow" /></Link></section>
       </main>
-      <footer className={`${styles.footer} ${styles.container}`}><Brand /><p>The workspace behind L5 Fitness.</p><Link href="/login">Staff access <ConsoleIcon name="diagonal" size={14} /></Link></footer>
+      <footer className={`${styles.footer} ${styles.container}`}><Brand /><p>The workspace behind L5 Fitness. <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link></p><Link href="/login">Staff access <ConsoleIcon name="diagonal" size={14} /></Link></footer>
     </div>
   );
 }
